@@ -28,6 +28,8 @@ jobs:
           mkdir -p _site
           cp index.html robots.txt .nojekyll _site/
           cp -R assets press articles _site/
+          python3 scripts/fetch_podcast_covers.py _site/assets/podcast-covers
+          python3 -c "import json; p=json.load(open('_site/assets/podcast-covers/manifest.json')); print('Official cover count:', sum(x['status']=='ok' for x in p), '/', len(p))"
           test -s _site/index.html
           test -s _site/press/2026-awards-preview.html
           test -s _site/press/2026-awards-results.html
