@@ -1,0 +1,176 @@
+{
+  "press": [
+    {
+      "id": "2026-awards-results",
+      "year": 2026,
+      "date": "2026-12-04",
+      "category": "新聞稿整理",
+      "title": "第二屆鬧鐘獎石垣島盛典：19 座獎項揭曉",
+      "summary": "以公開報導為基礎，回顧第二屆頒獎成果與聲音創作者的年度榮耀。",
+      "body": [
+        [
+          "跨海相聚，為好聲音喝采",
+          "2026 年 12 月 3 日，第二屆鬧鐘獎於日本石垣島 Club Med Kabira Ishigaki 舉行。由盛德好整合行銷籌辦的盛典，讓創作者與產業夥伴在舞台與交流活動中相遇。"
+        ],
+        [
+          "19 座獎項，肯定多樣的創作價值",
+          "本屆共頒發 19 座獎項，包含一般獎項與多元發展獎。不同的獎項讓內容架構、口語表現、聽眾陪伴與節目特色等創作價值有機會被看見。完整名單可前往榮耀名人堂。"
+        ]
+      ],
+      "sources": [
+        [
+          "享民頭條｜2026-12-04",
+          "https://www.twjinmedia.com/world/awards-for-outstanding-contributors-in-the-taiwanese-podcast-industry/"
+        ],
+        [
+          "經濟日報｜2026-12-04",
+          "https://money.udn.com/money/story/5635/9920154"
+        ]
+      ]
+    },
+    {
+      "id": "2026-awards-preview",
+      "year": 2026,
+      "date": "2026-11-25",
+      "category": "新聞稿整理",
+      "title": "第二屆鬧鐘獎登陸石垣島，跨界評審攜手 AI 評選",
+      "summary": "回顧賽前公開資訊，了解第二屆評選機制與盛典定位。",
+      "body": [
+        [
+          "從聲音內容出發",
+          "第二屆鬧鐘獎賽前公布將於 12 月 3 日在石垣島舉行，並以專業評審與 AI 輔助初篩的方式評估參選作品。"
+        ],
+        [
+          "專業判斷與技術輔助",
+          "AI 協助整理大量作品的內容特徵，專業評審則負責決選。這是第二屆的機制，未來屆數的規則以各屆公告為準。"
+        ]
+      ],
+      "sources": [
+        [
+          "享民頭條｜2026-11-25",
+          "https://www.twjinmedia.com/world/annual-awards-for-the-taiwanese-podcast-industry/"
+        ],
+        [
+          "經濟日報｜2026-11-25",
+          "https://money.udn.com/money/story/5635/9900648"
+        ]
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "media-edn-results",
+      "year": 2026,
+      "date": "2026-12-04",
+      "category": "媒體報導",
+      "publisher": "經濟日報",
+      "title": "聲音界金鐘：第二屆鬧鐘獎頒發 19 大獎",
+      "url": "https://money.udn.com/money/story/5635/9920154"
+    },
+    {
+      "id": "media-twjin-results",
+      "year": 2026,
+      "date": "2026-12-04",
+      "category": "媒體報導",
+      "publisher": "享民頭條",
+      "title": "石垣島盛典揭曉第二屆鬧鐘獎得獎名單",
+      "url": "https://www.twjinmedia.com/world/awards-for-outstanding-contributors-in-the-taiwanese-podcast-industry/"
+    },
+    {
+      "id": "media-edn-preview",
+      "year": 2026,
+      "date": "2026-11-25",
+      "category": "媒體報導",
+      "publisher": "經濟日報",
+      "title": "鬧鐘獎登陸石垣島：五大評審長與 AI 評選",
+      "url": "https://money.udn.com/money/story/5635/9900648"
+    },
+    {
+      "id": "media-twjin-preview",
+      "year": 2026,
+      "date": "2026-11-25",
+      "category": "媒體報導",
+      "publisher": "享民頭條",
+      "title": "第二屆鬧鐘獎跨海盛典賽前預告",
+      "url": "https://www.twjinmedia.com/world/annual-awards-for-the-taiwanese-podcast-industry/"
+    }
+  ],
+  "articles": [
+    {
+      "id": "why-good-voices-matter",
+      "year": 2026,
+      "category": "品牌觀點",
+      "title": "好聲音的價值，不只是一個播放數字",
+      "summary": "從內容的陪伴、啟發與行動力，重新理解 Podcast 創作的價值。",
+      "body": [
+        [
+          "數字之外的聲音",
+          "播放量能反映部分傳播成效，但一段內容的影響，不一定能透過單一數字完整描述。有人在通勤途中獲得新觀點，有人在一段艱難的日子裡得到陪伴，也有人因為一集節目而願意開始行動。"
+        ],
+        [
+          "讓不同的創作方式被理解",
+          "有些節目擅長將複雜知識說得清楚，有些擅長透過訪談引出故事，有些則靠長期而穩定的陪伴建立信任。欣賞節目時，不妨從內容、表達及它與聽眾的關係等不同面向出發。"
+        ],
+        [
+          "把發現延續到日常",
+          "從歷屆得獎節目開始，挑選一個自己平常不會接觸的主題。試聽之後，記下最有感的一句話，或把這集節目分享給可能需要的人。讓聲音的價值在日常裡繼續發生。"
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "ai-and-human-judges",
+      "year": 2026,
+      "category": "評選知識",
+      "title": "AI 如何協助評選？認識第二屆鬧鐘獎的人機協作",
+      "summary": "釐清 AI 初篩與專業評審決選的角色，了解技術如何服務評選。",
+      "body": [
+        [
+          "先整理，再判斷",
+          "當參選作品數量增加，AI 可協助整理內容與評估資料，讓評審更有效率地掌握作品特徵。這類工具提供的是參考，而不是取代對作品的理解。"
+        ],
+        [
+          "專業評審仍是決策核心",
+          "第二屆採用 AI 輔助初篩與專業評審決選。語境、創作特色與內容影響力都需要專業判斷，因此不應將 AI 的分析結果等同於最終得獎結果。"
+        ],
+        [
+          "每一屆的規則以公告為準",
+          "本篇說明第二屆公開的評選方向，並非第三屆正式參賽辦法。準備參選的創作者，請留意主辦單位後續公布的資格、評選項目及時間。"
+        ]
+      ],
+      "sources": [
+        [
+          "第二屆賽前公開報導",
+          "https://www.twjinmedia.com/world/annual-awards-for-the-taiwanese-podcast-industry/"
+        ]
+      ]
+    },
+    {
+      "id": "beyond-the-awards-stage",
+      "year": 2026,
+      "category": "盛典故事",
+      "title": "不只頒獎：從石垣島盛典走進創作者的交流時光",
+      "summary": "從年度榮耀延伸到知識分享與產業連結，探索盛典之外的意義。",
+      "body": [
+        [
+          "離開熟悉的錄音室",
+          "Podcast 創作大多從錄音室或工作空間開始。年度盛典提供另一種相遇方式，讓不同領域的創作者有機會面對面交流。"
+        ],
+        [
+          "把交流帶回日常",
+          "在活動與知識分享之外，創作者也能觀察彼此的內容方法，從新的觀點思考節目方向。交流的價值不必只用當下的成果衡量，也可能在未來的合作與創作裡慢慢發酵。"
+        ],
+        [
+          "下一次鐘響",
+          "2027 第三屆正在籌備中。活動的正式日期、地點及參與方式尚未公布；歡迎持續關注官方社群。"
+        ]
+      ],
+      "sources": [
+        [
+          "第二屆盛典公開報導",
+          "https://www.twjinmedia.com/world/awards-for-outstanding-contributors-in-the-taiwanese-podcast-industry/"
+        ]
+      ]
+    }
+  ]
+}
