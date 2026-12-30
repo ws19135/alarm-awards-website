@@ -13,10 +13,10 @@ for kind in ('press','articles'):
     for x in data[kind]:
         assert re.fullmatch(r'[a-z0-9-]+',x['id'])
         sect='news' if kind=='press' else 'articles'
-        note='公開資訊整理，非官方核准新聞稿原文。' if kind=='press' else '網站編輯示範草稿，待正式審稿發布。'
+        note='主辦方提供標題與媒體清單；內文為摘要整理，非新聞稿逐字全文。' if kind=='press' else '網站編輯示範草稿，待正式審稿發布。'
         body=''.join(f'<h2>{e(a)}</h2><p>{e(b)}</p>' for a,b in x['body'])
         refs=''.join(f'<a href="{e(b)}" target="_blank" rel="noopener noreferrer">{e(a)} ↗</a>' for a,b in x['sources'])
-        sources=f'<div class="sources"><h2>參考來源</h2>{refs}</div>' if refs else ''
+        sources=f'<div class="sources"><h2>媒體與參考來源</h2>{refs}</div>' if refs else ''
         title=e(x['title'])
         summary=e(x['summary'])
         category=e(x['category'])
