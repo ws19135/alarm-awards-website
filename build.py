@@ -272,7 +272,7 @@ def home():
     body = [
         '<section class="hero"><div class="brand-kv">'
         f'<img src="{e["kv"]["image"]}" alt="{h(e["kv"]["alt"])}" width="1600" height="900" fetchpriority="high">'
-        f'<div class="kv-meta"><span>THE {e["number"]}{ordinal(e["number"])} NOW AWARDS · {e["year"]}</span><span>{date.month:02d}.{date.day:02d} / {h(e["venue_short"])}</span></div></div>'
+        '</div>'
         f'<div class="wrap hero-inner"><div><div class="eyebrow">{e["year"]} / 第{n}屆盛典回顧</div><h1>好聲音，<br>值得被<em>聽見。</em></h1>'
         f'<p>{h(e["hero_lead"])}</p><div class="actions"><a class="btn primary" href="#winners">探索第{n}屆得獎者 ↗</a>{pending}</div></div>'
         f'<div class="hero-art"><button aria-label="點擊小鬧，查看下一句導覽" class="ring-target" id="ring" data-next-line="{h(speech)}">'
@@ -339,6 +339,25 @@ def partners(e, r):
             + groups + '</div></section>')
 
 
+def gathering(e, r):
+    g = e['gathering']
+
+    def card(x, cls=''):
+        return (f'<figure class="gather-card{cls}"><img src="{r}{x["image"]}" alt="{h(x["title"])} 宣傳圖" '
+                f'width="{x["width"]}" height="{x["height"]}" loading="lazy" decoding="async">'
+                f'<figcaption><small>{h(x["date"])}</small><strong>{h(x["title"])}</strong><span>{h(x["people"])}</span></figcaption></figure>')
+
+    invite = ''
+    if UPCOMING:
+        invite = (f'<div class="gather-invite"><p>{h(g["cta"])}</p>'
+                  f'<a class="btn darkbtn" href="{r}{UPCOMING["year"]}/">看第{zh(UPCOMING["number"])}屆最新消息 ↗</a></div>')
+    salons = ''.join(card(x) for x in g['salons'])
+    return ('<section class="section gathering" id="gathering"><div class="wrap">'
+            + heading('THE GATHERING · ISHIGAKI', h(g['title']), h(g['intro']))
+            + f'<div class="gather-grid"><div class="gather-salons">{salons}</div>{card(g["ceremony"], " ceremony")}</div>'
+            + invite + '</div></section>')
+
+
 def edition_page(e):
     r = '../'
     n = zh(e['number'])
@@ -362,8 +381,10 @@ def edition_page(e):
     if e.get('moments'):
         moments = ''.join(f'<div class="moment"><strong>{h(t)}</strong><small>{h(d)}</small></div>' for t, d in e['moments'])
         body.append('<section class="section" id="moments"><div class="wrap">'
-                    + heading('BEYOND THE STAGE', '不只一場頒獎典禮。', h(e['moments_intro']))
+                    + heading('CEREMONY HIGHLIGHTS', '典禮亮點', h(e['moments_intro']))
                     + f'<div class="moments">{moments}</div><p class="note" style="margin-top:15px">{h(e["moments_note"])}</p></div></section>')
+    if e.get('gathering'):
+        body.append(gathering(e, r))
     press = [x for x in press_list() if x['year'] == e['year']]
     if press:
         body.append('<section class="section awards" id="news"><div class="wrap">' + heading('NEWSROOM', f'第{n}屆新聞')
