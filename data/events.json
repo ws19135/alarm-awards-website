@@ -1,0 +1,136 @@
+[
+ {
+  "id": "baoge-2027-outlook",
+  "year": 2026,
+  "date": "2026-12-02",
+  "time": "13:15–14:45",
+  "type": "知識沙龍",
+  "title": "寶哥說流年｜2027 丁未羊年流年講座",
+  "speakers": [
+   [
+    "胡靖韋（寶哥）",
+    "開運心理學講師"
+   ]
+  ],
+  "summary": "融合八字心理學與人生策略設計，看懂 2027 的整體大勢與個人流年節奏。",
+  "image": "assets/img/trip/salon-baoge.jpg",
+  "video_url": "",
+  "announcement_url": "",
+  "status": "completed",
+  "creator_ids": []
+ },
+ {
+  "id": "sleep-starts-in-the-morning",
+  "year": 2026,
+  "date": "2026-12-03",
+  "time": "09:45–10:30",
+  "type": "知識沙龍",
+  "title": "睡不好，問題可能從早上就開始了",
+  "speakers": [
+   [
+    "蔡宇哲",
+    "哇賽心理學創辦人、睡眠專家"
+   ],
+   [
+    "蔡承家 Jerry",
+    "舒活適共同創辦人暨產品總監"
+   ]
+  ],
+  "summary": "從常見睡眠困擾切入，談生理時鐘、光線與室內環境。",
+  "image": "assets/img/trip/salon1.jpg",
+  "video_url": "",
+  "announcement_url": "",
+  "status": "completed",
+  "creator_ids": [
+   "tsai-yu-che"
+  ]
+ },
+ {
+  "id": "how-much-is-enough",
+  "year": 2026,
+  "date": "2026-12-03",
+  "time": "10:40–11:25",
+  "type": "知識沙龍",
+  "title": "錢到底要存到多少，才敢開始好好生活？",
+  "speakers": [
+   [
+    "郝旭烈（郝哥）",
+    "《郝聲音》主持人｜主持"
+   ],
+   [
+    "陳重銘",
+    "投資理財作家｜對談"
+   ],
+   [
+    "Dr. Selena 楊倩琳",
+    "《小資變有錢》主持人｜對談"
+   ]
+  ],
+  "summary": "不報明牌、不談致富公式，聊努力存錢與投資，最後是為了什麼。",
+  "image": "assets/img/trip/salon2.jpg",
+  "video_url": "",
+  "announcement_url": "",
+  "status": "completed",
+  "creator_ids": [
+   "caesar-hao",
+   "selena-yang"
+  ]
+ },
+ {
+  "id": "wake-up-moments",
+  "year": 2026,
+  "date": "2026-12-03",
+  "time": "11:35–12:20",
+  "type": "知識沙龍",
+  "title": "有些鳥事，後來都成了叫醒自己的鬧鐘",
+  "speakers": [
+   [
+    "珊迪兔",
+    "《精算媽咪的家計簿》主持人"
+   ],
+   [
+    "Jill",
+    "《爛泥Jill式優雅》主持人"
+   ]
+  ],
+  "summary": "兩位主持人像朋友一樣，聊那些狼狽又不爽的時刻如何把自己叫醒。",
+  "image": "assets/img/trip/salon3.jpg",
+  "video_url": "",
+  "announcement_url": "",
+  "status": "completed",
+  "creator_ids": [
+   "sandy",
+   "jill"
+  ]
+ },
+ {
+  "id": "ceremony-2026",
+  "year": 2026,
+  "date": "2026-12-03",
+  "time": "16:00–18:00",
+  "type": "頒獎典禮",
+  "title": "第二屆鬧鐘獎頒獎典禮",
+  "speakers": [],
+  "summary": "星光大道、頒獎典禮與星光微醺時光，19 個獎項揭曉。",
+  "image": "assets/img/trip/poster.jpg",
+  "video_url": "",
+  "announcement_url": "",
+  "status": "completed",
+  "creator_ids": []
+ },
+ {
+  "id": "ceremony-2025",
+  "year": 2025,
+  "date": "",
+  "time": "",
+  "type": "頒獎典禮",
+  "title": "第一屆鬧鐘獎頒獎典禮",
+  "speakers": [],
+  "summary": "第一次相聚。活動日期待主辦單位確認後補上。",
+  "image": "assets/img/group-2025.jpg",
+  "video_url": "",
+  "announcement_url": "",
+  "status": "completed",
+  "creator_ids": []
+ }
+]

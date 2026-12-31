@@ -1,0 +1,208 @@
+{
+ "notice": "這是節目探索用的小測驗，僅供娛樂，不是心理測驗。不需要填任何個人資料。",
+ "types": {
+  "explorer": {
+   "name": "知識探險家",
+   "text": "你聽節目是為了多懂一件事。喜歡有根據、講得清楚的內容，聽完想查更多。",
+   "shows": [
+    "wow-psychology",
+    "what-to-read-next",
+    "hao-voice"
+   ]
+  },
+  "night": {
+   "name": "深夜傾聽者",
+   "text": "你把聲音留給安靜的時刻。喜歡沉穩、能讓心慢下來的對話。",
+   "shows": [
+    "susin-time",
+    "teng-hui-wen-unspoken",
+    "human-voice"
+   ]
+  },
+  "doer": {
+   "name": "行動實踐家",
+   "text": "你要的是聽完就能做的事。喜歡具體方法，最好今天就試。",
+   "shows": [
+    "small-money-grows",
+    "bujie-sofa",
+    "actuary-mom-budget"
+   ]
+  },
+  "companion": {
+   "name": "溫柔陪伴者",
+   "text": "你常想著身邊的人。喜歡聊關係、家庭與彼此理解的節目。",
+   "shows": [
+    "overtime-parents",
+    "jill-elegance",
+    "not-a-patient"
+   ]
+  },
+  "collector": {
+   "name": "靈感收藏家",
+   "text": "你喜歡好故事，也喜歡把一句話記下來。書、故事和意外的觀點都收。",
+   "shows": [
+    "sam-books",
+    "gk-daddy-stories",
+    "what-to-read-next"
+   ]
+  },
+  "free": {
+   "name": "自由探索者",
+   "text": "你在找自己的路。喜歡聽別人怎麼選擇、怎麼轉彎。",
+   "shows": [
+    "zoey-tea-room",
+    "chopin-counseling",
+    "wujilang"
+   ]
+  }
+ },
+ "questions": [
+  {
+   "q": "通勤的 30 分鐘，你想聽什麼？",
+   "options": [
+    {
+     "type": "explorer",
+     "label": "弄懂一個新觀念"
+    },
+    {
+     "type": "doer",
+     "label": "一個今天能用的方法"
+    },
+    {
+     "type": "collector",
+     "label": "一段好故事"
+    },
+    {
+     "type": "free",
+     "label": "別人轉職或轉彎的經驗"
+    }
+   ]
+  },
+  {
+   "q": "睡前戴上耳機，你希望聲音是？",
+   "options": [
+    {
+     "type": "night",
+     "label": "慢慢的、很穩的"
+    },
+    {
+     "type": "companion",
+     "label": "像朋友聊家裡的事"
+    },
+    {
+     "type": "collector",
+     "label": "像有人為我說故事"
+    },
+    {
+     "type": "explorer",
+     "label": "繼續解開一個問題"
+    }
+   ]
+  },
+  {
+   "q": "朋友推薦節目時，哪句話最打動你？",
+   "options": [
+    {
+     "type": "doer",
+     "label": "「聽完馬上就想行動」"
+    },
+    {
+     "type": "night",
+     "label": "「聽了心很安定」"
+    },
+    {
+     "type": "companion",
+     "label": "「聽完想打給家人」"
+    },
+    {
+     "type": "free",
+     "label": "「聽完想重新想想人生」"
+    }
+   ]
+  },
+  {
+   "q": "週末多出一個下午，你會？",
+   "options": [
+    {
+     "type": "collector",
+     "label": "窩著看書、記筆記"
+    },
+    {
+     "type": "explorer",
+     "label": "追一個好奇很久的主題"
+    },
+    {
+     "type": "doer",
+     "label": "把待辦和記帳整理好"
+    },
+    {
+     "type": "free",
+     "label": "去一個沒去過的地方"
+    }
+   ]
+  },
+  {
+   "q": "最近最常放在心上的是？",
+   "options": [
+    {
+     "type": "companion",
+     "label": "家人和身邊的關係"
+    },
+    {
+     "type": "free",
+     "label": "下一步要往哪走"
+    },
+    {
+     "type": "night",
+     "label": "自己的情緒"
+    },
+    {
+     "type": "doer",
+     "label": "工作與收入"
+    }
+   ]
+  },
+  {
+   "q": "你喜歡的主持方式是？",
+   "options": [
+    {
+     "type": "explorer",
+     "label": "有資料、有脈絡"
+    },
+    {
+     "type": "collector",
+     "label": "幽默、會講故事"
+    },
+    {
+     "type": "companion",
+     "label": "溫暖、會接住人"
+    },
+    {
+     "type": "night",
+     "label": "留白多、不急著給答案"
+    }
+   ]
+  },
+  {
+   "q": "聽完一集好節目，你通常會？",
+   "options": [
+    {
+     "type": "doer",
+     "label": "列一件要做的事"
+    },
+    {
+     "type": "collector",
+     "label": "抄下一句話"
+    },
+    {
+     "type": "companion",
+     "label": "轉給某個人"
+    },
+    {
+     "type": "free",
+     "label": "想很久"
+    }
+   ]
+  }
+ ]
+}

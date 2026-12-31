@@ -1,0 +1,232 @@
+{
+ "source": "各節目 RSS 自述與 Apple Podcasts 分類，2026-12-31 查閱",
+ "topics": {
+  "learn": "知識學習",
+  "money": "財務理財",
+  "career": "人生職涯",
+  "healing": "心理療癒",
+  "bond": "關係家庭",
+  "story": "閱讀故事"
+ },
+ "shows": {
+  "dreamer-stock-talk": {
+   "topics": [
+    "money"
+   ],
+   "reason": "主持人是專職投資人，節目分享投資經驗。"
+  },
+  "bujie-sofa": {
+   "topics": [
+    "career"
+   ],
+   "reason": "聊職涯發展與個人成長，陪你聰明工作、創意生活。"
+  },
+  "chopin-counseling": {
+   "topics": [
+    "career",
+    "healing"
+   ],
+   "reason": "以真實生命故事聊心態、內在與人生方向。"
+  },
+  "wow-psychology": {
+   "topics": [
+    "learn",
+    "healing"
+   ],
+   "reason": "用理論與科學研究談心理學。"
+  },
+  "teach-your-way": {
+   "topics": [
+    "learn",
+    "career"
+   ],
+   "reason": "邀請不同領域專家，聊健康、工作與人生。"
+  },
+  "human-voice": {
+   "topics": [
+    "learn"
+   ],
+   "reason": "從生活故事認識聲音的魅力與表達。"
+  },
+  "99-reasons-to-break-up": {
+   "topics": [
+    "bond"
+   ],
+   "reason": "兩位主持人用不同觀點聊親密關係。"
+  },
+  "wujilang": {
+   "topics": [
+    "career",
+    "learn"
+   ],
+   "reason": "透過不同領域的成功經驗，找自己的順流之道。"
+  },
+  "la-petite-maison-de-song": {
+   "topics": [
+    "bond",
+    "career"
+   ],
+   "reason": "以輕鬆對談分享日常與職場的歷程。"
+  },
+  "actuary-mom-budget": {
+   "topics": [
+    "money",
+    "bond"
+   ],
+   "reason": "寫給媽媽的家庭財務、成長與溝通節目。"
+  },
+  "susin-time": {
+   "topics": [
+    "healing"
+   ],
+   "reason": "心理師主持，以心理健康與療癒為主題。"
+  },
+  "overtime-parents": {
+   "topics": [
+    "bond"
+   ],
+   "reason": "陪 3–10 歲孩子的家長，從日常互動累積親子關係。"
+  },
+  "zoey-tea-room": {
+   "topics": [
+    "career",
+    "money"
+   ],
+   "reason": "和來賓聊如何設計理想生活。"
+  },
+  "gk-daddy-stories": {
+   "topics": [
+    "story",
+    "bond"
+   ],
+   "reason": "爸爸與女兒一起創作的原創兒童故事與歌曲。"
+  },
+  "what-to-read-next": {
+   "topics": [
+    "story",
+    "learn"
+   ],
+   "reason": "分享閱讀方法與書籍心得，幫你找到下一本。"
+  },
+  "sam-books": {
+   "topics": [
+    "story"
+   ],
+   "reason": "自稱「不太正經」的說書節目。"
+  },
+  "jill-elegance": {
+   "topics": [
+    "bond"
+   ],
+   "reason": "當過 18 年空服員的媽媽，聊育兒與自我成長。"
+  },
+  "small-money-grows": {
+   "topics": [
+    "money"
+   ],
+   "reason": "為小資族規劃的理財節目。"
+  },
+  "not-a-patient": {
+   "topics": [
+    "healing"
+   ],
+   "reason": "從病人、護理師與專家視角聊飲食、陪伴與情緒。"
+  },
+  "hao-voice": {
+   "topics": [
+    "learn",
+    "story"
+   ],
+   "reason": "好書、好人、好故事的教育學習頻道。"
+  },
+  "teng-hui-wen-unspoken": {
+   "topics": [
+    "bond",
+    "healing"
+   ],
+   "reason": "探索人與人之間的心理和潛意識。"
+  }
+ },
+ "scenarios": [
+  {
+   "id": "learn",
+   "label": "想充實自己",
+   "shows": [
+    "wow-psychology",
+    "what-to-read-next",
+    "hao-voice",
+    "teach-your-way",
+    "human-voice",
+    "sam-books"
+   ]
+  },
+  {
+   "id": "relax",
+   "label": "想放鬆心情",
+   "shows": [
+    "susin-time",
+    "sam-books",
+    "la-petite-maison-de-song",
+    "gk-daddy-stories",
+    "jill-elegance"
+   ]
+  },
+  {
+   "id": "wealth",
+   "label": "想探索財務成長",
+   "shows": [
+    "small-money-grows",
+    "dreamer-stock-talk",
+    "actuary-mom-budget",
+    "zoey-tea-room"
+   ]
+  },
+  {
+   "id": "direction",
+   "label": "想探索人生方向",
+   "shows": [
+    "bujie-sofa",
+    "chopin-counseling",
+    "zoey-tea-room",
+    "wujilang",
+    "teach-your-way"
+   ]
+  },
+  {
+   "id": "intimacy",
+   "label": "想了解親密關係",
+   "shows": [
+    "99-reasons-to-break-up",
+    "teng-hui-wen-unspoken",
+    "overtime-parents"
+   ]
+  },
+  {
+   "id": "surprise",
+   "label": "想獲得意外驚喜",
+   "shows": [
+    "99-reasons-to-break-up",
+    "actuary-mom-budget",
+    "bujie-sofa",
+    "chopin-counseling",
+    "dreamer-stock-talk",
+    "gk-daddy-stories",
+    "hao-voice",
+    "human-voice",
+    "jill-elegance",
+    "la-petite-maison-de-song",
+    "not-a-patient",
+    "overtime-parents",
+    "sam-books",
+    "small-money-grows",
+    "susin-time",
+    "teach-your-way",
+    "teng-hui-wen-unspoken",
+    "what-to-read-next",
+    "wow-psychology",
+    "wujilang",
+    "zoey-tea-room"
+   ]
+  }
+ ]
+}
