@@ -61,6 +61,9 @@ const paths = ['', 'discover/', 'quiz/', 'winners/', 'winners/hao-voice/', 'crea
   await p.reload();
   check('重新整理後收藏仍在', await p.locator(`#fav-list .pick[data-show="${liked}"]`).isVisible());
 
+  await go(p, 'discover/#favorites');
+  check('聲音探索：從「我的收藏」進來仍有推薦', await visible(p, '.mood') === 1);
+
   await go(p, 'winners/');
   const all = await visible(p, '#winner-grid .winner');
   await p.click('#only-fav');

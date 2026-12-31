@@ -153,7 +153,10 @@
     });
     links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); open(a.dataset.mood, true); }));
     const fromHash = () => location.hash.slice(1).split('--').pop();
-    open(fromHash() || moods[0].id);
+    // 網址指向情境以外的位置（例如 #favorites）時，仍先顯示第一個情境
+    open(moods.some((m) => m.id === fromHash()) ? fromHash() : moods[0].id);
+    const anchor = document.getElementById(fromHash());
+    if (anchor) anchor.scrollIntoView();
     addEventListener('hashchange', () => open(fromHash(), true));
   }
 
