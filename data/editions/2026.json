@@ -11,12 +11,50 @@
   "venue_short": "ISHIGAKI, JAPAN",
   "organizer": "盛德好整合行銷",
   "sponsors": [
-    "五福旅行社",
-    "Club Med Kabira Ishigaki",
-    "酷遊卡",
-    "舒活適",
-    "Z研",
-    "Rosie Allan"
+    {
+      "name": "五福旅行社",
+      "logo": "assets/img/partners/wufu.png",
+      "width": 246,
+      "height": 59
+    },
+    {
+      "name": "Club Med Kabira Ishigaki",
+      "logo": "assets/img/partners/clubmed.png",
+      "width": 331,
+      "height": 66
+    },
+    {
+      "name": "酷遊卡",
+      "logo": "assets/img/partners/cooyoca.png",
+      "width": 305,
+      "height": 105
+    },
+    {
+      "name": "舒活適",
+      "logo": "assets/img/partners/suvios.png",
+      "width": 600,
+      "height": 181
+    },
+    {
+      "name": "Z研",
+      "logo": "assets/img/partners/zlab.png",
+      "width": 600,
+      "height": 279
+    },
+    {
+      "name": "Rosie Allan",
+      "logo": "assets/img/partners/rosie-allan.png",
+      "width": 529,
+      "height": 360
+    }
+  ],
+  "co_organizers": [
+    {
+      "name": "台灣科藝文教協會",
+      "logo": "assets/img/partners/lfga.png",
+      "width": 304,
+      "height": 60
+    }
   ],
   "kv": {
     "image": "assets/img/kv-2026.jpg",
