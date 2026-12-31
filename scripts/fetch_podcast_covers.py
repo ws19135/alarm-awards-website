@@ -8,7 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 
 root=pathlib.Path(__file__).resolve().parents[1]
-data=json.loads((root/'data/podcast-covers.json').read_text(encoding='utf-8'))
+data={s['name']:{'id':s['apple_id'],'source':'https://podcasts.apple.com/tw/podcast/id'+s['apple_id']}
+      for s in json.loads((root/'data/shows.json').read_text(encoding='utf-8'))}
 out=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else root/'assets/podcast-covers'
 out.mkdir(parents=True,exist_ok=True)
 headers={'User-Agent':'Mozilla/5.0 (compatible; NOWAwards/3.2; podcast directory)','Accept':'*/*'}

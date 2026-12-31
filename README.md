@@ -1,18 +1,20 @@
-# 鬧鐘獎 NOW AWARDS V3.0｜團隊預覽
+# 鬧鐘獎 NOW AWARDS 網站
 
-保留 V2 黑金金鈸主視覺、小鬧、歷屆、名人堂與互動，新增新聞中心及品牌文章。
+## 更新方式
+推到 `main` 後，GitHub Actions 會執行 `build.py` 產生全站並發布。`index.html` 不再手動編輯，也不放進版本庫。
 
-- `index.html`：完整互動首頁，圖像內嵌。
-- `press/`：2 篇公開資訊整理，非正式新聞稿原文。
-- `articles/`：3 篇編輯示範草稿，待審稿。
-- `data/editorial.json`：2 篇新聞整理、4 筆媒體連結、3 篇文章。
-- `assets/reader.css`：共用閱讀頁樣式，沿用首頁樣式。
-- `build_editorial.py`：更新 JSON 後同步首頁與獨立閱讀頁。
+本機預覽：`python3 build.py`，結果在 `_site/`。
 
-## GitHub Pages
-使用 Settings → Pages → Deploy from a branch → main / (root) → Save。預覽期間設有 noindex 及 robots.txt；不等同存取限制。正式公開前應取得品牌素材授權、正式新聞原稿、審稿與發布確認。勿提交內部結案報告、個資或財務資料。
+| 要改什麼 | 改哪裡 |
+|---|---|
+| 新增一屆 | `data/editions/<年份>.json`（照 2026 的格式） |
+| 新的得獎節目 | `data/shows.json`（`slug` 就是網址，公開後不要改） |
+| 新聞、文章 | `data/editorial.json` |
+| 某一屆的評選機制 | `content/<年份>/method.html` |
+| 網域、搜尋收錄、常見問題 | `data/site.json` |
+| 版面 | `build.py`、`assets/site.css`、`assets/site.js` |
 
-新增屆數可更新首頁 PUBLIC_DATA.editions，內容可更新 JSON 後執行 `python build_editorial.py`。
+正式公開前：取得品牌素材授權與新聞原稿、完成審稿，再把 `data/site.json` 的 `noindex` 改成 `false`。換網域時改同一個檔的 `base_url`。勿提交內部結案報告、個資或財務資料。
 
 ## V3.1 — 第二屆新聞與評選機制
 - 兩波發稿（2026/11/25、2026/12/04），17 + 18 = 35 筆主辦方提供的外部媒體連結。保留原標題與網址；全文尚未提供，站內僅摘要。
@@ -20,6 +22,6 @@
 - 新聞索引可依年度、分類及媒體名稱查詢；媒體連結按發稿分組。
 
 ## V3.2 — 榮耀名人堂封面牆
-- 19 筆獎項對應 18 個節目；封面來源使用逐一核對的 Apple Podcasts 節目 ID，對照資料在 `data/podcast-covers.json`。
+- 19 筆獎項對應 18 個節目；封面來源使用逐一核對的 Apple Podcasts 節目 ID，對照資料在 `data/shows.json`。
 - GitHub Pages 建置時執行 `scripts/fetch_podcast_covers.py` 取得公開節目封面，並輸出 `assets/podcast-covers/manifest.json` 至部署產物。封面不重新生成；取得失敗時顯示明確提示。若全部失敗，停止發布以保留舊站。
 - 手機雙欄、平板三欄、桌面四欄；封面及收聽連結指向對應節目。圖片權利歸原權利人，正式對外發布須確認使用授權。

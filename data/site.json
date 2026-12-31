@@ -1,0 +1,24 @@
+{
+  "name": "鬧鐘獎",
+  "name_en": "NOW AWARDS",
+  "base_url": "https://ws19135.github.io/alarm-awards-website/",
+  "noindex": true,
+  "home_title": "鬧鐘獎 NOW AWARDS｜台灣 Podcast 年度大獎",
+  "description": "鬧鐘獎：探索台灣 Podcast 好聲音、歷屆得獎節目與最新活動消息。",
+  "facebook": "https://www.facebook.com/share/18TFunWfe5/?mibextid=wwXIfr",
+  "footer_note": "網站概念原型 · 非正式公告網站 · IG 官方網址待補",
+  "faq": [
+    [
+      "第三屆開始報名了嗎？",
+      "目前網站標示籌備中，確切報名資訊以官方公告為準。"
+    ],
+    [
+      "AI 會直接決定得獎者嗎？",
+      "不會。第二屆採 AI 輔助初篩，專業評審做最終決選。"
+    ],
+    [
+      "品牌如何了解合作機會？",
+      "請透過官方 Facebook 專頁聯繫主辦團隊；正式合作表單待確認。"
+    ]
+  ]
+}
