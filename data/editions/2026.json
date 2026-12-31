@@ -82,7 +82,7 @@
     "label": "享民頭條 2026/12/04 公開報導",
     "url": "https://www.twjinmedia.com/world/awards-for-outstanding-contributors-in-the-taiwanese-podcast-industry/"
   },
-  "moments_intro": "2026 第二屆 · 日本石垣島 Club Med。從舞台到日常，讓創作者彼此連結。",
+  "moments_intro": "星光大道、頒獎時刻，和創作者並肩的合影。",
   "moments": [
     [
       "星光大道",
@@ -93,15 +93,15 @@
       "為每一份創作喝采"
     ],
     [
-      "知識沙龍",
-      "跨界交流與學習"
+      "榮耀合影",
+      "和夥伴一起定格"
     ],
     [
       "創作者交流",
       "從聲音走進真實生活"
     ]
   ],
-  "moments_note": "活動相簿與精華影片預留區；正式素材待授權及提供。",
+  "moments_note": "典禮照片整理中，確認後放上。",
   "method": "content/2026/method.html",
   "awards": [
     {
@@ -218,5 +218,52 @@
       "winner": "Dr. Selena 楊倩琳博士",
       "category": "special"
     }
-  ]
+  ],
+  "gathering": {
+    "title": "在石垣島相聚。",
+    "intro": "第二屆鬧鐘獎辦在日本石垣島 Club Med Kabira Ishigaki，是一場知識創作者的交流盛會。四場知識沙龍、一場頒獎典禮，讓彼此的聲音在海風裡相遇。",
+    "salons": [
+      {
+        "image": "assets/img/trip/salon-baoge.jpg",
+        "width": 900,
+        "height": 507,
+        "date": "12/2",
+        "title": "寶哥說流年",
+        "people": "寶哥"
+      },
+      {
+        "image": "assets/img/trip/salon1.jpg",
+        "width": 900,
+        "height": 507,
+        "date": "12/3",
+        "title": "睡不好，問題可能從早上就開始了",
+        "people": "蔡宇哲、蔡承家 Jerry"
+      },
+      {
+        "image": "assets/img/trip/salon2.jpg",
+        "width": 900,
+        "height": 507,
+        "date": "12/3",
+        "title": "錢到底要存到多少，才敢開始好好生活？",
+        "people": "郝旭烈、陳重銘、Dr. Selena 楊倩琳"
+      },
+      {
+        "image": "assets/img/trip/salon3.jpg",
+        "width": 900,
+        "height": 507,
+        "date": "12/3",
+        "title": "有些鳥事，後來都成了叫醒自己的鬧鐘",
+        "people": "珊迪兔、Jill"
+      }
+    ],
+    "ceremony": {
+      "image": "assets/img/trip/poster.jpg",
+      "width": 800,
+      "height": 1131,
+      "date": "12/3",
+      "title": "第二屆鬧鐘獎頒獎典禮",
+      "people": "星光大道 · 頒獎典禮 · 星光微醺時光"
+    },
+    "cta": "2027 第三屆，期待和你在現場相見。"
+  }
 }
