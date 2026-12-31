@@ -97,7 +97,6 @@ def page(path, title, description, body, image=None, schema=None, listed=True):
     if UPCOMING:
         helper_links += f'<a href="{r}{UPCOMING["year"]}/">🔔 關注第{zh(UPCOMING["number"])}屆</a>'
     helper_links += f'<a href="{r}news/">📰 看新聞與公告</a><a href="{r}articles/">✦ 讀品牌文章</a>'
-    sponsors = '、'.join(LATEST['sponsors'])
     head = [
         '<meta charset="utf-8">', robots,
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -124,7 +123,7 @@ def page(path, title, description, body, image=None, schema=None, listed=True):
         f'<nav aria-label="主要導覽">{links}{pill}</nav></div><div class="wrap mobile-editorial">{mobile}</div></header>\n'
         f'<main id="main">{body}</main>\n'
         f'<footer><div class="wrap"><b style="color:white;font-size:20px">{h(SITE["name"])}<small>{h(SITE["name_en"])}</small></b>'
-        f'<p>主辦：{h(LATEST["organizer"])}｜第{zh(LATEST["number"])}屆合作品牌：{h(sponsors)}</p>'
+        f'<p>主辦：{h(LATEST["organizer"])}</p>'
         f'<p>{external(SITE["facebook"], "Facebook")}<a href="{r}news/">新聞中心</a><a href="{r}articles/">品牌文章</a><a href="{home}#faq">常見問題</a></p>'
         f'<p>{h(SITE["footer_note"])}</p></div></footer>\n'
         '<aside aria-label="小鬧導覽" class="helper"><div class="helper-panel" hidden id="helper-panel"><strong>叮！我是小鬧（導覽原型）</strong>'
@@ -324,6 +323,22 @@ def story(e, r):
     return f'<section class="section story"><div class="wrap"><h2>{h(e["title"])}</h2>{paragraphs}{figure}{note}</div></section>'
 
 
+def partners(e, r):
+    groups = ''
+    for label, key in (('協辦單位', 'co_organizers'), ('贊助夥伴', 'sponsors')):
+        items = e.get(key)
+        if not items:
+            continue
+        cards = ''.join(f'<li><img src="{r}{x["logo"]}" alt="{h(x["name"])} 標誌" width="{x["width"]}" height="{x["height"]}" '
+                        f'loading="lazy" decoding="async"><span>{h(x["name"])}</span></li>' for x in items)
+        groups += f'<h3>{label}</h3><ul class="partner-grid">{cards}</ul>'
+    if not groups:
+        return ''
+    return ('<section class="section partners" id="partners"><div class="wrap">'
+            + heading(f'OUR PARTNERS · {e["year"]}', '合作夥伴', f'感謝一路支持第{zh(e["number"])}屆鬧鐘獎的夥伴。')
+            + groups + '</div></section>')
+
+
 def edition_page(e):
     r = '../'
     n = zh(e['number'])
@@ -335,6 +350,7 @@ def edition_page(e):
             + '</div></section>']
     if e.get('intro'):
         body.append(story(e, r))
+    body.append(partners(e, r))
     schema = None
     image = e.get('kv', e.get('photo', {})).get('image')
     if e['awards']:

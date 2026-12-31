@@ -10,6 +10,7 @@
 | 新增一屆 | `data/editions/<年份>.json`（照 2026 的格式） |
 | 屆次故事與合影 | 該屆資料檔的 `intro`、`photo`（圖放 `assets/img/`，照 2025 的格式） |
 | 新的得獎節目 | `data/shows.json`（`slug` 就是網址，公開後不要改；`cover` 可指定得獎當時的封面） |
+| 合作夥伴與 logo | 該屆 `data/editions/<年>.json` 的 `sponsors`、`co_organizers`，圖放 `assets/img/partners/` |
 | 新聞、文章 | `data/editorial.json` |
 | 某一屆的評選機制 | `content/<年份>/method.html` |
 | 網域、搜尋收錄、常見問題 | `data/site.json` |
