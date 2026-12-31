@@ -14,7 +14,8 @@
 | 新聞、文章 | `data/editorial.json` |
 | 某一屆的評選機制 | `content/<年份>/method.html` |
 | 網域、搜尋收錄、常見問題 | `data/site.json` |
-| 版面 | `build.py`、`assets/site.css`、`assets/site.js` |
+| 版面 | `build.py`、`v4.py`、`assets/site.css`、`assets/v4.css`、`assets/site.js`、`assets/v4.js` |
+| 聲音探索、測驗、創作者、沙龍 | `data/discovery.json`、`quiz.json`、`creators.json`、`events.json`（詳見 `docs/content-governance.md`） |
 
 正式公開前：取得品牌素材授權與新聞原稿、完成審稿，再把 `data/site.json` 的 `noindex` 改成 `false`。換網域時改同一個檔的 `base_url`。勿提交內部結案報告、個資或財務資料。
 
@@ -27,3 +28,6 @@
 - 19 筆獎項對應 18 個節目；封面來源使用逐一核對的 Apple Podcasts 節目 ID，對照資料在 `data/shows.json`。
 - GitHub Pages 建置時執行 `scripts/fetch_podcast_covers.py` 取得公開節目封面，並輸出 `assets/podcast-covers/manifest.json` 至部署產物。封面不重新生成；取得失敗時顯示明確提示。若全部失敗，停止發布以保留舊站。
 - 手機雙欄、平板三欄、桌面四欄；封面及收聽連結指向對應節目。圖片權利歸原權利人，正式對外發布須確認使用授權。
+
+## V4.0 — 品牌體驗版
+架構、互動規格、素材缺口與驗收結果見 `docs/`。改完先跑 `python3 build.py && python3 tests/check_site.py`。

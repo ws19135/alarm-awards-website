@@ -1,0 +1,86 @@
+/* 首頁「聲音引力」樣式。只有在 html.na-gravity（首頁且 JavaScript 可用）時生效 */
+.kv-plate,.na-data,.na-ring[hidden]{display:none!important}
+html.na-intro .v4-kv>img.kv-plate{display:block!important;position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:center 45%}
+html.na-intro .v4-kv>img:not(.kv-plate){opacity:0}
+
+.kv-fx{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+html.na-gravity .v4-kv .wave{display:none}
+html.na-gravity .v4-kv.struck>img{animation:none}
+html.na-gravity .kv-strike{top:max(12px,1.6vw);bottom:auto;right:max(12px,2vw);z-index:4}
+.kv-replay{position:absolute;top:max(12px,1.6vw);right:calc(max(12px,2vw) + 132px);z-index:4;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #dab56e88;background:#080604b8;color:var(--champagne);font:600 13px/1 inherit;cursor:pointer}
+.kv-replay:hover{background:var(--cymbal);color:#1d1307}
+html.na-gravity .kv-guide{z-index:5}
+
+/* 版心收窄一點，左右留給金線 */
+html.na-gravity main .wrap{width:min(1080px,calc(100% - 200px))}
+html.na-gravity main>section{position:relative}
+html.na-gravity .v4-opening,.v4-hall{overflow:hidden;overflow:clip} /* 開場震動與星環標籤不撐寬頁面 */
+html.na-gravity main>section>.wrap{position:relative;z-index:2}
+canvas.na-thread{position:fixed;left:0;top:0;width:100%;height:100vh;pointer-events:none;z-index:1}
+
+/* 各區的小鬧：停在左右留白，不壓文字 */
+.na-nao{position:absolute;top:44px;width:92px;pointer-events:none;z-index:2;opacity:0;transform:translateY(22px) scale(.82);transition:opacity .45s var(--ease),transform .7s var(--ease)}
+.na-nao.left{left:max(4px,calc((100% - 1080px)/4 - 46px))}
+.na-nao.right{right:max(4px,calc((100% - 1080px)/4 - 46px))}
+.na-nao img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px #0006)}
+.na-node.in-view>.na-nao{opacity:1;transform:none}
+.na-node.in-view>.na-nao img{animation:na-float 3.4s ease-in-out infinite}
+@keyframes na-float{50%{transform:translateY(-8px) rotate(2deg)}}
+
+/* 聲音星環（名人堂上半部，深色） */
+.na-ring .na-seg{justify-content:center;margin-bottom:6px}
+.na-ring button{font:inherit;color:var(--ivory);background:transparent;border:1px solid var(--hair-dark);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+.na-ring button[aria-pressed=true]{background:var(--cymbal);border-color:var(--cymbal);color:#1d1307;font-weight:700}
+.na-ring :focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
+.na-seg{display:flex;gap:8px;flex-wrap:wrap}
+.na-constellation{display:flex;gap:16px}
+.na-stage{position:relative;flex:1;min-width:0;height:500px;touch-action:pan-y;user-select:none;cursor:grab}
+.na-stage:active{cursor:grabbing}
+#na-ring-gl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.na-core{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.na-core b{display:block;font:700 60px/1.05 var(--latin);color:var(--champagne)}
+.na-core span{display:block;font-size:12px;letter-spacing:.18em;color:var(--cymbal)}
+#na-ring{list-style:none;margin:0;padding:0}
+#na-ring li{position:absolute;left:50%;top:52%;width:150px;margin:-75px 0 0 -75px}
+.na-ring #na-ring button{display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:10px;overflow:hidden;opacity:0;border:2px solid var(--champagne)}
+.na-ring #na-ring button:focus-visible{opacity:.3}
+#na-ring img{display:block;width:100%;height:100%;object-fit:cover}
+#na-ring span{position:absolute;left:-30px;right:-30px;top:calc(100% + 18px);text-align:center;font-size:13px;line-height:1.35;color:var(--champagne);opacity:0;pointer-events:none;text-shadow:0 1px 6px #000}
+#na-ring li.front span{opacity:1}
+html.na-flat .na-ring #na-ring button{opacity:1;border-color:#dab56e55}
+html.na-flat .na-ring #na-ring li.front button{border-color:var(--champagne);box-shadow:0 18px 50px #dab56e55}
+#na-panel{width:310px;flex:none;align-self:flex-start;background:var(--bronze);border:1px solid var(--hair-dark);border-radius:10px;padding:18px;max-height:500px;overflow:auto;position:relative;z-index:120;animation:na-rise .38s var(--ease)}
+@keyframes na-rise{from{opacity:0;transform:translateY(16px)}}
+#na-panel img.pc{width:116px;height:116px;border-radius:8px;display:block;margin-bottom:12px}
+#na-panel h3{font-size:19px;margin:6px 0 2px}
+#na-panel ul{padding-left:18px;margin:4px 0 12px}
+#na-panel .tag{display:inline-block;font-size:12px;border:1px solid var(--cymbal);border-radius:999px;padding:0 10px;color:var(--champagne)}
+#na-panel .close{position:absolute;top:8px;right:8px;width:44px;padding:0}
+#na-panel .past{font-size:14px}
+#na-panel .cta{display:flex;flex-wrap:wrap;gap:8px}
+#na-panel .cta a{border:1px solid var(--cymbal);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--champagne);text-decoration:none}
+.na-ctrl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.na-ctrl a{color:var(--champagne);padding:10px 6px}
+
+@media(max-width:1180px){
+  .na-nao{width:72px}
+}
+@media(max-width:1100px){
+  html.na-gravity main .wrap{width:calc(100% - 128px)}
+  .na-nao{width:56px}
+}
+@media(max-width:860px){
+  html.na-gravity main .wrap{width:auto;margin-left:28px;margin-right:16px}
+  .na-nao{top:6px;width:52px}
+  .na-nao.left,.na-nao.right{left:auto;right:8px}
+  .na-constellation{display:block}
+  .na-stage{height:340px;margin:0 -16px 0 -28px}
+  #na-ring li{width:104px;margin:-52px 0 0 -52px}
+  .na-core b{font-size:40px}
+  #na-panel{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:66vh;border-radius:16px 16px 0 0;z-index:60}
+  .kv-replay{top:8px;bottom:auto;right:auto;left:8px;min-height:44px;padding:0 12px}
+  html.na-gravity .kv-strike{top:8px;right:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .na-nao,.na-nao img{animation:none!important;transition:none!important}
+}

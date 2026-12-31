@@ -1,0 +1,13 @@
+{
+ "discover": true,
+ "quiz": true,
+ "creators": true,
+ "events": true,
+ "partners": true,
+ "ceremony_photos_2026": false,
+ "sound_effects": false,
+ "creator_interviews": false,
+ "membership": false,
+ "mentorship": false,
+ "talent_connect": false
+}
