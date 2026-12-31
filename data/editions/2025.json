@@ -1,0 +1,89 @@
+{
+  "year": 2025,
+  "number": 1,
+  "status": "completed",
+  "status_label": "歷史回顧",
+  "title": "第一屆｜好聲音的起點",
+  "description": "創立『鬧鐘獎』致力於表彰那些用聲音帶來影響力的創作者與內容。",
+  "stats": [],
+  "awards": [
+    {
+      "award": "共好暖心獎",
+      "show": "actuary-mom-budget",
+      "winner": "珊迪兔",
+      "category": "regular"
+    },
+    {
+      "award": "最佳走心獎",
+      "show": "bujie-sofa",
+      "winner": "布姐",
+      "category": "regular"
+    },
+    {
+      "award": "激勵人心獎",
+      "show": "not-a-patient",
+      "winner": "卡姊",
+      "category": "regular"
+    },
+    {
+      "award": "最佳歡樂獎",
+      "show": "99-reasons-to-break-up",
+      "winner": "胡咪老師、Vito大叔",
+      "category": "regular"
+    },
+    {
+      "award": "一直都在獎",
+      "show": "hao-voice",
+      "winner": "Caesar 郝旭烈",
+      "category": "regular"
+    },
+    {
+      "award": "屹立不搖獎",
+      "show": "wow-psychology",
+      "winner": "蔡宇哲",
+      "category": "regular"
+    },
+    {
+      "award": "多元發展獎",
+      "show": "small-money-grows",
+      "winner": "Dr. Selena 楊倩琳博士",
+      "category": "special"
+    },
+    {
+      "award": "自我探索獎",
+      "show": "teng-hui-wen-unspoken",
+      "winner": "鄧惠文",
+      "category": "regular"
+    }
+  ],
+  "intro": [
+    [
+      "創立『鬧鐘獎』致力於表彰那些用聲音帶來影響力的創作者與內容。"
+    ],
+    [
+      "每一句被說出口的話、每一段被傳遞的故事，",
+      "都有可能在某個時刻，讓一個人停下來思考、重新看見、甚至改變方向。"
+    ],
+    [
+      "獻給那些讓世界更清醒的聲音",
+      "在這個被資訊淹沒的時代，",
+      "真正能喚醒人的，從來不只是聲量，而是內容的力量。"
+    ],
+    [
+      "不論你喚醒的是迷惘、冷漠，還是沉睡的勇氣——",
+      "只要你的內容，曾經叫醒過任何一個人，",
+      "那麼，你的聲音，就值得被聽見，也值得被肯定。"
+    ]
+  ],
+  "photo": {
+    "image": "assets/img/group-2025.jpg",
+    "width": 1600,
+    "height": 1600,
+    "alt": "第一屆鬧鐘獎最後的大合影，得獎者手持獎座",
+    "caption": "第一屆鬧鐘獎 · 最後合影"
+  },
+  "pending_note": "第一屆活動日期待主辦單位確認後補上。",
+  "source": {
+    "label": "第一屆鬧鐘獎頒獎典禮簡報"
+  }
+}

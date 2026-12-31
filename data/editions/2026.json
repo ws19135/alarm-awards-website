@@ -1,0 +1,184 @@
+{
+  "year": 2026,
+  "number": 2,
+  "status": "completed",
+  "status_label": "精彩回顧",
+  "title": "第二屆｜跨海的聲音盛典",
+  "description": "2026 年 12 月 3 日，日本石垣島 Club Med Kabira Ishigaki。創作者跨越地域，為陪伴、啟發與影響力喝采。",
+  "hero_lead": "從日本石垣島的榮耀時刻，到下一次相聚。讓每一份創作被聽見、被記住。",
+  "date": "2026-12-03",
+  "venue": "日本石垣島 Club Med Kabira Ishigaki",
+  "venue_short": "ISHIGAKI, JAPAN",
+  "organizer": "盛德好整合行銷",
+  "sponsors": [
+    "五福旅行社",
+    "Club Med Kabira Ishigaki",
+    "酷遊卡",
+    "舒活適",
+    "Z研",
+    "Rosie Allan"
+  ],
+  "kv": {
+    "image": "assets/img/kv-2026.jpg",
+    "alt": "第二屆鬧鐘獎黑金金鈸典禮視覺，THE 2ND NOW AWARDS"
+  },
+  "stats": [
+    [
+      "118",
+      "參與人數（公開報導）"
+    ],
+    [
+      "近50",
+      "Podcast 創作者（公開報導）"
+    ],
+    [
+      "19",
+      "頒發獎項"
+    ],
+    [
+      "6",
+      "合作贊助品牌"
+    ]
+  ],
+  "source": {
+    "label": "享民頭條 2026/12/04 公開報導",
+    "url": "https://www.twjinmedia.com/world/awards-for-outstanding-contributors-in-the-taiwanese-podcast-industry/"
+  },
+  "moments_intro": "2026 第二屆 · 日本石垣島 Club Med。從舞台到日常，讓創作者彼此連結。",
+  "moments": [
+    [
+      "星光大道",
+      "捕捉登場時刻"
+    ],
+    [
+      "年度頒獎",
+      "為每一份創作喝采"
+    ],
+    [
+      "知識沙龍",
+      "跨界交流與學習"
+    ],
+    [
+      "創作者交流",
+      "從聲音走進真實生活"
+    ]
+  ],
+  "moments_note": "活動相簿與精華影片預留區；正式素材待授權及提供。",
+  "method": "content/2026/method.html",
+  "awards": [
+    {
+      "award": "最佳內容架構獎",
+      "show": "dreamer-stock-talk",
+      "winner": "美股夢想家 施雅棠",
+      "category": "regular"
+    },
+    {
+      "award": "請你繼續獎",
+      "show": "bujie-sofa",
+      "winner": "布姐",
+      "category": "regular"
+    },
+    {
+      "award": "聽完馬上獎",
+      "show": "chopin-counseling",
+      "winner": "蕭邦",
+      "category": "regular"
+    },
+    {
+      "award": "醒醒再獎",
+      "show": "wow-psychology",
+      "winner": "NANA",
+      "category": "regular"
+    },
+    {
+      "award": "到底有沒有獎",
+      "show": "teach-your-way",
+      "winner": "治療師瑪奇",
+      "category": "regular"
+    },
+    {
+      "award": "最佳男播音員獎",
+      "show": "wow-psychology",
+      "winner": "蔡宇哲",
+      "category": "regular"
+    },
+    {
+      "award": "最佳女播音員獎",
+      "show": "human-voice",
+      "winner": "林依柔",
+      "category": "regular"
+    },
+    {
+      "award": "最佳默契獎",
+      "show": "99-reasons-to-break-up",
+      "winner": "胡咪老師、Vito大叔",
+      "category": "regular"
+    },
+    {
+      "award": "最神單元企劃獎",
+      "show": "wujilang",
+      "winner": "五吉郎",
+      "category": "regular"
+    },
+    {
+      "award": "只有你在獎",
+      "show": "la-petite-maison-de-song",
+      "winner": "貝姬 Becky",
+      "category": "regular"
+    },
+    {
+      "award": "天亮了還在獎",
+      "show": "actuary-mom-budget",
+      "winner": "精算媽咪珊迪兔",
+      "category": "regular"
+    },
+    {
+      "award": "深夜輕輕獎",
+      "show": "susin-time",
+      "winner": "蘇絢慧",
+      "category": "regular"
+    },
+    {
+      "award": "年度療癒獎",
+      "show": "overtime-parents",
+      "winner": "櫻桃可可 CherryCoco",
+      "category": "regular"
+    },
+    {
+      "award": "自我探索獎",
+      "show": "zoey-tea-room",
+      "winner": "佐依 Zoey",
+      "category": "regular"
+    },
+    {
+      "award": "聽眾都要跟你獎",
+      "show": "gk-daddy-stories",
+      "winner": "GK爸爸",
+      "category": "regular"
+    },
+    {
+      "award": "站著不走獎",
+      "show": "what-to-read-next",
+      "winner": "瓦基",
+      "category": "regular"
+    },
+    {
+      "award": "欸我跟你獎",
+      "show": "sam-books",
+      "winner": "山姆書書",
+      "category": "regular"
+    },
+    {
+      "award": "多元發展獎",
+      "show": "jill-elegance",
+      "winner": "Jill",
+      "category": "special"
+    },
+    {
+      "award": "多元發展獎",
+      "show": "small-money-grows",
+      "winner": "Dr. Selena 楊倩琳博士",
+      "category": "special"
+    }
+  ]
+}
