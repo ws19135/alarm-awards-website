@@ -305,6 +305,17 @@ def ordinal(n):
     return {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')
 
 
+def story(e, r):
+    paragraphs = ''.join('<p>' + '<br>'.join(h(line) for line in lines) + '</p>' for lines in e['intro'])
+    photo = e.get('photo')
+    figure = ''
+    if photo:
+        figure = (f'<figure><img src="{r}{photo["image"]}" alt="{h(photo["alt"])}" width="{photo["width"]}" height="{photo["height"]}">'
+                  f'<figcaption>{h(photo["caption"])}</figcaption></figure>')
+    note = f'<p class="note">{h(e["pending_note"])}</p>' if e.get('pending_note') else ''
+    return f'<section class="section story"><div class="wrap"><h2>{h(e["title"])}</h2>{paragraphs}{figure}{note}</div></section>'
+
+
 def edition_page(e):
     r = '../'
     n = zh(e['number'])
@@ -312,10 +323,12 @@ def edition_page(e):
     body = ['<section class="section" id="editions"><div class="wrap">'
             + heading(f'THE JOURNEY · {e["year"]}', f'第{n}屆鬧鐘獎', tag='h1')
             + edition_cards(r, e)
-            + f'<div class="edition-panel"><div><h3>{h(e["title"])}</h3><p>{h(e["description"])}</p></div>{stats(e)}</div>'
+            + ('' if e.get('intro') else f'<div class="edition-panel"><div><h3>{h(e["title"])}</h3><p>{h(e["description"])}</p></div>{stats(e)}</div>')
             + '</div></section>']
+    if e.get('intro'):
+        body.append(story(e, r))
     schema = None
-    image = e.get('kv', {}).get('image')
+    image = e.get('kv', e.get('photo', {})).get('image')
     if e['awards']:
         body.append('<section class="section awards" id="winners"><div class="wrap">'
                     + heading('HALL OF FAME', f'{e["year"]} 得獎名單', summary_line(e))
@@ -342,7 +355,7 @@ def edition_page(e):
     suffix = {'completed': '得獎名單與盛典回顧', 'upcoming': '報名與最新消息', 'archive': '歷史回顧'}[e['status']]
     # 還沒有內容的舊屆次先不放進 sitemap
     page(f'{e["year"]}/', f'{title}{suffix}｜Podcast 大獎', e['description'], ''.join(body),
-         image=image, schema=schema, listed=e['status'] != 'archive' or bool(e['awards']))
+         image=image, schema=schema, listed=e['status'] != 'archive' or bool(e['awards'] or e.get('intro')))
 
 
 def winners_pages():

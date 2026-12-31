@@ -32,3 +32,6 @@ header{border-bottom:1px solid #bd914a55} .brand{color:#e2be7a;font-family:Georg
 @media(max-width:1000px){#winners .winner-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#winners .winner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#winners .winner-body{padding:12px 10px 13px}#winners .winner h3{font-size:16px}#winners .winner p{font-size:12px}#winners .winner .award{font-size:11px}#winners .winner-listen{font-size:11px}}
 @media(max-width:350px){#winners .winner-grid{gap:8px}#winners .winner-body{padding:10px 8px}#winners .winner h3{font-size:14px}}
+
+/* 屆次故事：文字與合影 */
+.story{background:#fffdf7;text-align:center}.story .wrap{max-width:780px}.story h2{font-family:"Noto Serif TC",Georgia,serif;font-size:clamp(26px,4vw,40px);margin-bottom:30px}.story p{line-height:2.1;margin-bottom:26px;text-wrap:balance}.story figure{margin:40px 0 20px}.story img{display:block;width:100%;height:auto;border-radius:7px;border:1px solid var(--line)}.story figcaption{font-size:13px;color:var(--muted);margin-top:12px}@media(max-width:480px){.story p{font-size:15px}}
