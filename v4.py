@@ -1,3 +1,4 @@
+import json
 """V4 品牌體驗：首頁與新模組（聲音探索、測驗、創作者、知識沙龍、品牌合作）。
 
 由 build.py 呼叫 build(b)，b 是 build.py 本身，共用它的資料與版型函式。
@@ -84,6 +85,53 @@ def journey_panel(e, r):
             + f'<a class="btn primary" href="{r}{e["year"]}/">{cta}</a></div></div>')
 
 
+def ring_order():
+    """各屆得獎節目（依節目去重，保留名單順序）。星環與名人堂共用同一份得獎資料。"""
+    return {str(e['year']): list(dict.fromkeys(a['show'] for a in e['awards'])) for e in b.EDITIONS if e.get('awards')}
+
+
+def constellation():
+    order = ring_order()
+    years = sorted(order, reverse=True)
+    buttons = ''.join(
+        f'<button type="button" data-year="{y}" aria-pressed="{"true" if i == 0 else "false"}">{y} 得獎節目</button>'
+        for i, y in enumerate(years))
+    # 沒有 JavaScript 時整塊隱藏，下面的封面牆與完整名單照常
+    return (
+        '<div class="na-ring" hidden><div class="wrap"><h3>聲音星環</h3><p>拖曳、左右滑動或用方向鍵轉動；點一張封面，看它的故事。</p>'
+        f'<div class="na-seg" role="group" aria-label="屆次">{buttons}</div>'
+        '<div class="na-constellation"><div class="na-stage" id="na-stage" tabindex="0" role="group" aria-label="得獎節目星環，左右方向鍵切換，Enter 查看介紹">'
+        '<canvas id="na-ring-gl" aria-hidden="true"></canvas>'
+        f'<div class="na-core"><span>NOW AWARDS</span><b id="na-year">{years[0]}</b></div><ul id="na-ring"></ul></div>'
+        '<aside id="na-panel" hidden aria-live="polite" aria-label="節目介紹"></aside></div>'
+        '<div class="na-ctrl"><button type="button" id="na-prev" aria-label="上一個">←</button>'
+        '<button type="button" id="na-auto" aria-pressed="true">暫停轉動</button>'
+        '<button type="button" id="na-next" aria-label="下一個">→</button>'
+        '<a href="winners/">完整得獎名單</a></div></div></div>')
+
+
+def gravity_data(r):
+    """動畫要用的圖片與節目資料放在隱藏區塊；圖片 loading=lazy，程式用到才下載。"""
+    h = b.h
+    order = ring_order()
+    names = ['cymbal-face', 'kv-2026-chars'] + [f'nao-{p}' for p in ('announce', 'celebrate', 'forward', 'guide', 'thanks', 'think', 'turn-1')]
+    images = ''.join(
+        f'<img data-img="{n.replace("cymbal-face", "cymbal").replace("kv-2026-chars", "chars")}" src="assets/img/gravity/{n}.webp" alt="" loading="lazy">' for n in names)
+    images += '<img data-img="thread" src="assets/img/gravity/thread.webp" alt="" loading="lazy">'
+    shows = ''
+    for slug in dict.fromkeys(s for slugs in order.values() for s in slugs):
+        show = b.SHOWS[slug]
+        history = [[e['year'], a['award'], a['winner']] for e in b.EDITIONS for a in e.get('awards', []) if a['show'] == slug]
+        cover = b.cover_path(show)
+        shows += (
+            f'<div data-show="{slug}" data-name="{h(show["name"])}" data-intro="{h(DISCOVERY["shows"][slug]["reason"])}" '
+            f'data-history="{h(json.dumps(history, ensure_ascii=False))}">'
+            f'<img src="{r}{b.web(cover)}" alt="" loading="lazy">'
+            f'<a href="https://podcasts.apple.com/tw/podcast/id{show["apple_id"]}" target="_blank" rel="noopener">收聽節目</a>'
+            f'<a href="winners/{slug}/">節目頁面</a></div>')
+    return f'<div class="na-data" id="na-data" hidden data-order="{h(json.dumps(order))}">{images}{shows}</div>'
+
+
 def home():
     h, r = b.h, ''
     e, up = b.LATEST, b.UPCOMING
@@ -93,6 +141,7 @@ def home():
     opening = (
         '<section class="v4-opening"><div class="v4-kv" id="kv">'
         + b.picture(kv['image'], r, kv['alt'], 1600, 900, priority=True)
+        + '<img class="kv-plate" src="assets/img/gravity/kv-2026-plate.webp" srcset="assets/img/gravity/kv-2026-plate-800.webp 800w, assets/img/gravity/kv-2026-plate.webp 1600w" sizes="100vw" alt="" width="1600" height="900" decoding="async">'
         + '<button type="button" class="kv-strike" id="kv-strike"><span>敲一下金鈸</span></button>'
         '<div class="kv-guide" id="kv-guide" hidden><img src="assets/img/mascot.webp" alt="" width="96" height="96">'
         '<div><p id="kv-line" aria-live="polite">叮！你把我叫醒了。想聽點什麼？</p>'
@@ -127,8 +176,8 @@ def home():
     tiles = ''.join(cover_tile(slug, r, '、'.join(v)) for slug, v in seen.items())
     hall = (
         '<section class="v4-hall" id="hall"><span id="winners"></span><div class="wrap"><div class="v4-head"><h2>榮耀名人堂</h2>'
-        f'<p>{e["year"]} 共 {len(e["awards"])} 座獎項、{len(seen)} 個節目。這裡每週輪替 8 個，順序不代表名次。</p></div>'
-        f'<ul class="cover-wall" id="cover-wall">{tiles}</ul>'
+        f'<p>{e["year"]} 共 {len(e["awards"])} 座獎項、{len(seen)} 個節目。這裡每週輪替 8 個，順序不代表名次。</p></div></div>' + constellation() +
+        f'<div class="wrap"><ul class="cover-wall" id="cover-wall">{tiles}</ul>'
         '<p class="v4-more"><a class="btn primary" href="winners/">看完整名單</a></p></div></section>')
 
     chips = ''.join(f'<li><a href="discover/#{s["id"]}">{h(s["label"])}</a></li>' for s in DISCOVERY['scenarios'])
@@ -196,6 +245,7 @@ def home():
 
     body = (opening + mission + journey + hall + discovery + ceremony + community + listen + media + partner
             + (b.next_section(r, up) if up else '') + b.faq())
+    body += gravity_data(r)
     b.page('', b.SITE['home_title'], b.SITE['description'], body, guide='home',
            schema=[{'@context': 'https://schema.org', '@type': 'WebSite', 'name': f'{b.SITE["name"]} {b.SITE["name_en"]}',
                     'url': b.SITE['base_url'], 'inLanguage': 'zh-Hant-TW', 'publisher': b.organization()},

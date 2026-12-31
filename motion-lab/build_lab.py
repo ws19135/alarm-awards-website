@@ -52,7 +52,7 @@ def collect(covers):
             'intro': discovery['shows'].get(slug, {}).get('reason', ''),
             'topics': discovery['shows'].get(slug, {}).get('topics', []),
             'listen': f"https://podcasts.apple.com/tw/podcast/id{s['apple_id']}",
-            'page': f'{SITE}shows/{slug}/',
+            'page': f'{SITE}winners/{slug}/',
             'related': related,
         }
     order = {str(y): list(dict.fromkeys(a['show'] for a in e['awards'])) for y, e in editions.items()}

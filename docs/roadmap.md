@@ -21,3 +21,5 @@
 
 詳見 `motion-design-addendum-v4.1.md`。
 
+
+- Owner 選定立體版（B），已併入 V4 首頁預覽（含主視覺敲鈸開場），待 Owner 確認後才推送與開 PR。

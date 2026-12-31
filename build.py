@@ -197,6 +197,11 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         f'<link rel="stylesheet" href="{FONTS}" media="print" onload="this.media=\'all\'">',
         f'<link rel="stylesheet" href="{r}assets/site.css">',
         f'<link rel="stylesheet" href="{r}assets/v4.css">',
+        # 首頁的聲音引力：先掛上版面與開場類別，避免文字閃一下；程式沒載入時 6 秒後自動復原
+        *([f'<link rel="stylesheet" href="{r}assets/gravity.css">',
+           "<script>(function(d){d.classList.add('na-gravity');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)d.classList.add('na-intro');"
+           "window.naIntroGuard=setTimeout(function(){d.classList.remove('na-intro','na-gravity')},6000)})(document.documentElement)</script>"]
+          if path == '' else []),
         *[jsonld(x) for x in schemas],
     ]
     PAGES[file] = (
@@ -214,7 +219,8 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         f'<p>{line}</p>{helper_links}<div class="stamps"><p>你的收藏章</p><ul>{stamps}</ul>'
         '<button type="button" id="reset-local">清除收藏章與收藏</button></div></div>'
         '<button aria-controls="helper-panel" aria-expanded="false" class="helper-toggle" id="helper-toggle"><span>問小鬧</span></button></aside>\n'
-        f'<script src="{r}assets/site.js" defer></script><script src="{r}assets/v4.js" defer></script>\n</body></html>\n')
+        f'<script src="{r}assets/site.js" defer></script><script src="{r}assets/v4.js" defer></script>'
+        + (f'<script src="{r}assets/gravity.js" defer></script>' if path == '' else '') + '\n</body></html>\n')
     if listed:
         SITEMAP.append(path)
 
