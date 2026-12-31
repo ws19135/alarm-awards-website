@@ -39,7 +39,7 @@ const paths = ['', 'discover/', 'quiz/', 'winners/', 'winners/hao-voice/', 'crea
   check('時光機：鍵盤右鍵到 2026', await p.locator('#journey-2026').isVisible());
   await p.press('#tab-2026', 'End');
   check('時光機：End 到 2027', await p.locator('#journey-2027').isVisible());
-  check('名人堂首頁顯示 8 個節目', await visible(p, '#cover-wall li') === 8);
+  check('首頁以聲音星環呈現 18 個得獎節目', await p.locator('#na-ring li').count() === 18);
 
   await p.locator('.photo-grid [data-lightbox]').first().click();
   check('照片放大開啟', await p.locator('#lightbox[open]').count() === 1);
@@ -137,7 +137,7 @@ const paths = ['', 'discover/', 'quiz/', 'winners/', 'winners/hao-voice/', 'crea
   const plain = await open({ javaScriptEnabled: false });
   await go(plain);
   check('無 JavaScript：三屆內容都看得到', await visible(plain, '.journey-panel') === 3);
-  check('無 JavaScript：名人堂顯示 8 個', await visible(plain, '#cover-wall li') === 8);
+  check('無 JavaScript：名人堂列出 18 個封面', await visible(plain, '.v4-hall .cover-wall li') === 18);
   await go(plain, 'discover/');
   check('無 JavaScript：推薦情境全部可讀', await visible(plain, '.mood') === 6);
 

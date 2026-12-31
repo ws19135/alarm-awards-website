@@ -117,14 +117,6 @@
     });
   }
 
-  // 名人堂每週輪替：同一週大家看到的相同，不代表名次
-  const wall = $('#cover-wall');
-  if (wall) {
-    const items = $$('[data-slot]', wall);
-    const offset = (Math.floor(Date.now() / 6048e5) * 8) % items.length;
-    wall.append(...items.slice(offset), ...items.slice(0, offset));
-  }
-
   // 聲音探索：一次推薦一個
   const moods = $$('.mood');
   if (moods.length) {

@@ -20,9 +20,9 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   await p.waitForTimeout(5000);
   s=await p.evaluate(()=>({on:naGravity.intro.on,cls:document.documentElement.classList.contains('na-intro'),art:getComputedStyle(document.querySelector('.v4-kv>img:not(.kv-plate)')).opacity,plate:getComputedStyle(document.querySelector('.kv-plate')).display,shown:naGravity.G.shown}));
   ok(!s.on&&!s.cls&&s.art==='1'&&s.plate==='none','開場結束：回到原版主視覺');
-  ok(s.shown>200,'敲鈸後金線從鈸面長出',`(${Math.round(s.shown)}px)`);
-  const a=await p.evaluate(()=>{const s0=naGravity.G.samples[0],r=document.querySelector('.v4-kv').getBoundingClientRect();return s0.x>r.left&&s0.x<r.right&&s0.y>r.top+scrollY&&s0.y<r.bottom+scrollY});
-  ok(a,'金線起點在主視覺範圍內');
+  ok(s.shown>200,'敲鈸後金線開始延伸',`(${Math.round(s.shown)}px)`);
+  const a=await p.evaluate(()=>{const s0=naGravity.G.samples[0],r=document.querySelector('.v4-kv').getBoundingClientRect();return s0.y>r.bottom+scrollY});
+  ok(a,'金線從主視覺下方開始，不畫進畫面裡');
   await p.click('#kv-strike'); await p.waitForTimeout(500);
   ok(await p.isVisible('#kv-guide'),'「敲一下金鈸」仍可用，導覽框出現');
   await p.click('.kv-replay'); ok(await p.evaluate(()=>naGravity.intro.on),'「重看開場」可重播');
@@ -34,6 +34,15 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   await to(p,'.v4-listen'); const a2=await p.evaluate(()=>naGravity.G.shown);
   await to(p,'.v4-journey'); const a3=await p.evaluate(()=>naGravity.G.shown);
   ok(a2>a1&&Math.abs(a3-a1)<5,'金線往下延伸、往上收回',`${Math.round(a1)}→${Math.round(a2)}→${Math.round(a3)}`);
+
+  const ink=(y0,y1)=>p.evaluate(([y0,y1])=>{const c=document.querySelector('canvas.na-thread'),d=c.getContext('2d').getImageData(0,Math.round(c.height*y0),c.width,Math.round(c.height*(y1-y0))).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n},[y0,y1]);
+  await to(p,'.v4-ceremony');
+  ok(await ink(0,0.08)===0&&await ink(0.4,0.8)>100,'捲過去的尾端隱去，畫面中段看得到金線');
+  ok(await p.evaluate(()=>!document.querySelector('#cover-wall')&&!document.body.textContent.includes('本週輪替')),'首頁只保留星環，沒有重複的封面牆');
+  ok(await p.evaluate(()=>{const t=document.querySelector('#ceremony h2').textContent;const i=[...document.querySelectorAll('#ceremony .photo-grid img')].map(x=>x.getAttribute('src'));return t==='回到石垣島典禮現場'&&i.length===5&&i.every(x=>x.includes('img/trip/'))}),'典禮區：新標題、五張第二屆活動圖、沒有第一屆合影');
+  ok(await p.evaluate(()=>document.querySelectorAll('.stage-flow>li').length===5&&document.querySelectorAll('.judge-list>li ul li').length>=15),'評選五階段與五位評審長介紹');
+  const logo=await p.evaluate(()=>({g:[...document.querySelectorAll('#partners .partner-group')].map(x=>[x.querySelector('h3').textContent,x.querySelectorAll('li').length]),cells:[...new Set([...document.querySelectorAll('#partners .logo-wall li')].map(l=>`${l.offsetWidth}x${l.offsetHeight}`))],cut:[...document.querySelectorAll('#partners img')].every(i=>i.getAttribute('src').endsWith('-t.png'))}));
+  ok(JSON.stringify(logo.g)==='[["協辦單位",1],["贊助夥伴",6]]'&&logo.cells.length===1&&logo.cut,'協辦與贊助分開、格子等大、標誌已去背',JSON.stringify(logo));
 
   // 星環
   await to(p,'#na-stage',120);
@@ -60,7 +69,7 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   await p.click('#na-panel .close');
   await p.click('.na-seg [data-year="2025"]'); await p.waitForTimeout(500);
   ok(await p.evaluate(()=>document.querySelectorAll('#na-ring li').length)===8,'2025 星環 8 個節目');
-  ok(await p.evaluate(()=>document.querySelectorAll('#cover-wall [data-slot]').length)>=8&&await p.isVisible('.v4-hall a[href="winners/"]'),'封面牆與完整名單保留');
+  ok(await p.isVisible('.v4-hall a[href="winners/"]'),'完整得獎名單入口保留');
   await to(p,'.v4-journey'); await p.click('#tab-2025'); await p.waitForTimeout(500);
   ok(await p.isVisible('#journey-2025'),'年度時光機分頁照常');
   ok(!p.errs.length,'桌機沒有程式錯誤',p.errs.join(' | '));
@@ -74,7 +83,7 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
       let n; while((n=walk.nextNode())){ if(!n.textContent.trim()) continue; const el=n.parentElement; if(el.closest('.na-data,.v4-opening .kv-guide,#na-stage')) continue;
         if(!el.checkVisibility({visibilityProperty:true,opacityProperty:false})) continue;
         const rg=document.createRange(); rg.selectNodeContents(n); for(const q of rg.getClientRects()) texts.push({l:q.left,r:q.right,t:q.top+scrollY,b:q.bottom+scrollY,s:n.textContent.trim().slice(0,14)}); }
-      const thick=w=>w<=860?4.6:7.2, rad=thick(innerWidth);
+      const rad=innerWidth<=860?4:9;   // 含交纏的伴絲
       const bad=new Set();
       for(const s of naGravity.G.samples) for(const q of texts) if(s.x+rad>q.l&&s.x-rad<q.r&&s.y+rad>q.t&&s.y-rad<q.b) bad.add(q.s);
       const nao=new Set();
@@ -111,12 +120,12 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   ok(!s.on&&s.art==='1'&&!s.auto&&s.full,'減少動態：直接顯示完整主視覺與金線、不自轉'); await done(p);
   // 沒有 JavaScript
   p=await open({javaScriptEnabled:false});
-  ok(await p.isVisible('.v4-kv>img:not(.kv-plate)')&&!(await p.isVisible('.kv-plate'))&&!(await p.isVisible('.na-ring'))&&await p.isVisible('#cover-wall'),'沒有 JavaScript：原版主視覺與名單照常'); await done(p);
+  ok(await p.isVisible('.v4-kv>img:not(.kv-plate)')&&!(await p.isVisible('.kv-plate'))&&!(await p.isVisible('.na-ring'))&&await p.isVisible('.v4-hall .cover-wall li'),'沒有 JavaScript：原版主視覺與名單照常'); await done(p);
   // 沒有 WebGL
   const c=await b.newContext({viewport:{width:1280,height:800}}); await c.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl'?null:g.call(this,t,...a)}});
   p=await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(URL); await p.waitForTimeout(4500);
-  ok(await p.evaluate(()=>naGravity.flat&&naGravity.G.shown>200)&&!p.errs.length,'沒有 WebGL：自動改 2D 版');
-  await to(p,'#na-stage',120); const f2=await p.evaluate(()=>naGravity.frontIndex()); await p.click('#na-next'); await p.waitForTimeout(1500);
+  await to(p,'#na-stage',120);
+  ok(await p.evaluate(()=>naGravity.flat&&naGravity.G.shown>200)&&!p.errs.length,'沒有 WebGL：星環自動改 2D 版'); await p.click('#na-auto'); await p.waitForTimeout(900); const f2=await p.evaluate(()=>naGravity.frontIndex()); await p.click('#na-next'); await p.waitForTimeout(1500);
   ok(await p.evaluate(()=>naGravity.frontIndex())!==f2&&await p.isVisible('#na-ring li.front img'),'2D 版星環可操作'); await c.close();
   // 帶錨點進站不播開場
   p=await open({},URL+'#hall'); await p.waitForTimeout(600);

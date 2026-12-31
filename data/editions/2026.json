@@ -13,37 +13,37 @@
   "sponsors": [
     {
       "name": "五福旅行社",
-      "logo": "assets/img/partners/wufu.png",
+      "logo": "assets/img/partners/wufu-t.png",
       "width": 246,
       "height": 59
     },
     {
       "name": "Club Med Kabira Ishigaki",
-      "logo": "assets/img/partners/clubmed.png",
+      "logo": "assets/img/partners/clubmed-t.png",
       "width": 331,
       "height": 66
     },
     {
       "name": "酷遊卡",
-      "logo": "assets/img/partners/cooyoca.png",
+      "logo": "assets/img/partners/cooyoca-t.png",
       "width": 305,
       "height": 105
     },
     {
       "name": "舒活適",
-      "logo": "assets/img/partners/suvios.png",
+      "logo": "assets/img/partners/suvios-t.png",
       "width": 600,
       "height": 181
     },
     {
       "name": "Z研",
-      "logo": "assets/img/partners/zlab.png",
+      "logo": "assets/img/partners/zlab-t.png",
       "width": 600,
       "height": 279
     },
     {
       "name": "Rosie Allan",
-      "logo": "assets/img/partners/rosie-allan.png",
+      "logo": "assets/img/partners/rosie-allan-t.png",
       "width": 529,
       "height": 360
     }
@@ -51,7 +51,7 @@
   "co_organizers": [
     {
       "name": "台灣科藝文教協會",
-      "logo": "assets/img/partners/lfga.png",
+      "logo": "assets/img/partners/lfga-t.png",
       "width": 304,
       "height": 60
     }

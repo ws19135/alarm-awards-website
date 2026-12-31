@@ -381,15 +381,25 @@ def story(e, r):
     return f'<section class="section story"><div class="wrap"><h2>{h(e["title"])}</h2>{paragraphs}{figure}{note}</div></section>'
 
 
+def logo_wall(items, r):
+    """每個標誌放進同樣大小的格子，寬度依面積換算，長條與方形看起來一樣大。"""
+    cells = ''
+    for x in items:
+        ratio = x['width'] / x['height']
+        width = min(168, (6800 * ratio) ** 0.5, 72 * ratio)
+        cells += (f'<li><img src="{r}{x["logo"]}" alt="{h(x["name"])}" width="{x["width"]}" height="{x["height"]}" '
+                  f'style="--w:{round(width)}px" loading="lazy" decoding="async"></li>')
+    return f'<ul class="logo-wall">{cells}</ul>'
+
+
+def logo_groups(e, r):
+    """協辦單位與贊助夥伴分開列。"""
+    return ''.join(f'<div class="partner-group"><h3>{label}</h3>{logo_wall(e[key], r)}</div>'
+                   for label, key in (('協辦單位', 'co_organizers'), ('贊助夥伴', 'sponsors')) if e.get(key))
+
+
 def partners(e, r):
-    groups = ''
-    for label, key in (('協辦單位', 'co_organizers'), ('贊助夥伴', 'sponsors')):
-        items = e.get(key)
-        if not items:
-            continue
-        cards = ''.join(f'<li><img src="{r}{x["logo"]}" alt="{h(x["name"])} 標誌" width="{x["width"]}" height="{x["height"]}" '
-                        f'loading="lazy" decoding="async"><span>{h(x["name"])}</span></li>' for x in items)
-        groups += f'<h3>{label}</h3><ul class="partner-grid">{cards}</ul>'
+    groups = logo_groups(e, r)
     if not groups:
         return ''
     return ('<section class="section partners" id="partners"><div class="wrap">'

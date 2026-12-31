@@ -41,3 +41,8 @@ axe-core（wcag2a／aa＋best-practice）：A、B 桌面與 A 手機，預設與
 未測試：實機流暢度、iOS Safari、Android、Firefox、螢幕閱讀器、INP、正式部署。
 
 已知限制：小鬧沒有分層原稿，走路與敲擊是用現有姿勢圖加位移、傾斜做出來的，不是逐格動畫；手鈸是由主視覺金鈸紋理做成的道具。
+
+## Owner 第二輪調整
+
+金線改細絲且不進主視覺、尾端隱去；首頁名人堂只留聲音星環；典禮區改列第二屆活動圖；評選五階段重新設計並列出五位評審長；協辦與贊助分組、標誌去背（`scripts/cut_logos.py`）且格子等大（年度頁與合作頁同步）。
+`tests/gravity.js` 65／65、`check_site.py` 28／28、`e2e.js` 36／36、axe 首頁 0 違規；本機 Lighthouse 手機版效能 100、LCP 1.7s、CLS 0.002。實機仍未測。

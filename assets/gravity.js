@@ -289,16 +289,17 @@
   [face, walkImg, hitImg, art].forEach((img) => img.addEventListener('load', () => animateKv()));
 
   /* =====================================================================
-     二、金色引導線：從主視覺的金鈸邊緣長出來
+     二、金色引導線：一縷細金絲，從主視覺下方淡入，往下捲時尾端隨之隱去
      ===================================================================== */
   const NODES = [
-    ['.v4-opening', 'right'], ['.v4-mission', 'left', 'guide'], ['.v4-journey', 'right', 'forward'],
-    ['.v4-hall', 'left', 'celebrate'], ['.v4-discovery', 'right'], ['.v4-ceremony', 'left', 'celebrate'],
-    ['.v4-community', 'right', 'guide'], ['.v4-listen', 'left', 'think'], ['.v4-media', 'right', 'announce'],
-    ['.v4-partners', 'left', 'thanks'], ['.next', 'right', 'forward'],
+    // [區塊, 金線走哪一側, 小鬧站哪一側, 小鬧姿勢]
+    ['.v4-opening', 'right'], ['.v4-mission', 'right', 'left', 'guide'], ['.v4-journey', 'left', 'right', 'forward'],
+    ['.v4-hall', 'left', 'left', 'celebrate'], ['.v4-discovery', 'right'], ['.v4-ceremony', 'right', 'left', 'celebrate'],
+    ['.v4-community', 'left', 'right', 'guide'], ['.v4-listen', 'left', 'right', 'think'], ['.v4-media', 'right', 'right', 'announce'],
+    ['.v4-partners', 'right', 'left', 'thanks'], ['.next', 'right', 'right', 'forward'],
   ].filter(([s]) => $(s));
 
-  NODES.forEach(([sel, side, pose]) => {
+  NODES.forEach(([sel, , side, pose]) => {
     const node = $(sel);
     node.classList.add('na-node');
     if (!pose) return;
@@ -325,87 +326,44 @@
     const W = root.clientWidth;
     const top = (el) => el.getBoundingClientRect().top + scrollY;
     const wrap = $('.v4-mission .wrap').getBoundingClientRect();
-    const margin = mobile() ? 20 : Math.max(30, wrap.left / 2);
-    const amp = mobile() ? 5 : Math.min(14, margin / 5);
+    const margin = mobile() ? 13 : Math.max(30, wrap.left / 2);
+    const amp = mobile() ? 3 : Math.min(24, margin / 3);
     const xOf = (side) => (mobile() || side === 'left' ? margin : W - margin);
     const pts = [];
-    const add = (x, y, trig) => pts.push([x, y, trig === undefined ? y : trig]);
-    const curve = (a, b, c, d, n = 44) => { for (let i = 1; i <= n; i++) add(...bez(a, b, c, d, i / n)); };
+    const curve = (a, b, c, d, n = 60) => { for (let i = 1; i <= n; i++) pts.push(bez(a, b, c, d, i / n)); };
     const down = (x, y0, y1) => {
-      const n = Math.max(8, Math.round((y1 - y0) / 24));
-      for (let i = 1; i <= n; i++) { const t = i / n; add(x + Math.sin(t * Math.PI * 2) * amp, y0 + (y1 - y0) * t); }
+      const n = Math.max(10, Math.round((y1 - y0) / 20));
+      for (let i = 1; i <= n; i++) { const t = i / n; pts.push([x + Math.sin(t * Math.PI * 2) * amp, y0 + (y1 - y0) * t]); }
     };
 
-    // 起點＝主視覺上的金鈸：桌面接右側大鈸的鈸帽中心，手機接左下那面的下緣
-    const c = cover(), k = art.getBoundingClientRect();
-    const on2 = (ix, iy) => [k.left + c.ox + ix * c.s, k.top + scrollY + c.oy + iy * c.s];
-    const startY = k.top + scrollY;
-    const s0 = mobile() ? on2(392, 560) : on2(1372, 389);
-    const opening = $('.v4-opening');
-    const x0 = xOf(mobile() ? 'left' : 'right');
-    const enter = top(kv) + kv.offsetHeight + 46;
-    add(s0[0], s0[1], startY);
-    if (mobile()) curve(s0, [s0[0] - 14, s0[1] + 62], [x0, enter - 100], [x0, enter]);
-    else curve(s0, [s0[0] + (x0 - s0[0]) * 0.9, s0[1] - 4], [x0, s0[1] + 120], [x0, enter], 70);
-    let cur = [x0, enter];
-    for (let i = 0; i < pts.length; i++) pts[i][2] = startY + i * 0.5;
-    down(x0, enter, top(opening) + opening.offsetHeight - 24);
-    cur = [x0, top(opening) + opening.offsetHeight - 24];
+    // 起點在主視覺「下方」，不碰到畫面裡的金鈸
+    const start = [xOf(NODES[0][1]), top(kv) + kv.offsetHeight + (mobile() ? 18 : 30)];
+    pts.push(start);
+    let cur = [start[0], Math.max(start[1] + 40, top($('.v4-opening')) + $('.v4-opening').offsetHeight - 90)];
+    down(start[0], start[1], cur[1]);
 
     NODES.slice(1).forEach(([sel, side]) => {
       const node = $(sel), t = top(node), h = node.offsetHeight, x = xOf(side);
-      const entry = [x, t + 30], exitY = t + h - 26;
-      curve(cur, [cur[0], cur[1] + 80], [entry[0], entry[1] - 80], entry);
-      if ((sel === '.v4-journey' || sel === '.v4-listen') && !mobile()) {
-        // 轉化為時間軸：水平穿過年份／五步驟上方
-        const bar = sel === '.v4-journey' ? $('.journey-tabs') : $('.step-line');
-        const items = [...bar.children].map((n) => n.getBoundingClientRect());
-        const y = bar.getBoundingClientRect().top + scrollY - 22;
-        const right = x > W / 2, dir = right ? 1 : -1;
-        const lo = Math.min(...items.map((r) => r.left)), hi = Math.max(...items.map((r) => r.right));
-        const from = right ? hi + 30 : lo - 30, to = right ? lo - 30 : hi + 30;
-        const out = xOf(right ? 'left' : 'right');
-        down(x, entry[1], y - 80);
-        curve([x, y - 80], [x, y - 20], [from + dir * 40, y], [from, y]);
-        const a0 = pts.length;
-        for (let j = 1; j <= 60; j++) add(from + (to - from) * (j / 60), y);
-        for (let j = a0; j < pts.length; j++) pts[j][2] = y - 60 + ((j - a0) / 60) * 170;
-        curve([to, y], [to - dir * 40, y], [out, y + 20], [out, y + 110]);
-        down(out, y + 110, exitY);
-        cur = [out, exitY];
-      } else if (sel === '.v4-hall' && !mobile() && !stageBox.hidden) {
-        // 接上星環的金色軌道
-        const r = stage.getBoundingClientRect();
-        const link = ringAnchor();
-        const lx = r.left + link.x, ly = r.top + scrollY + link.y;
-        down(x, entry[1], ly - 110);
-        curve([x, ly - 110], [x, ly - 30], [lx - 50, ly], [lx, ly]);
-        curve([lx, ly], [lx - 50, ly], [x, ly + 40], [x, ly + 120]);
-        down(x, ly + 120, exitY);
-        cur = [x, exitY];
-      } else if (sel === '.next') {
-        const y = t + h * 0.55;
-        down(x, entry[1], y);
-        cur = [x, y];
-      } else {
-        down(x, entry[1], exitY);
-        cur = [x, exitY];
-      }
+      // 換邊只在區塊交界的留白裡發生，線不會橫過內容
+      const entry = [x, t + 90], exit = [x, Math.max(t + 100, t + (sel === '.next' ? h * 0.55 : h - 90))];
+      curve(cur, [cur[0], cur[1] + 92], [entry[0], entry[1] - 92], entry);
+      down(x, entry[1], exit[1]);
+      cur = exit;
     });
 
     const step = lowPower ? 9 : 5;
     const out = [];
     let s = 0, trig = 0, carry = 0;
     for (let i = 1; i < pts.length; i++) {
-      const [ax, ay, at] = pts[i - 1], [bx, by, bt] = pts[i];
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
       const len = Math.hypot(bx - ax, by - ay);
       if (!len) continue;
       const ang = Math.atan2(by - ay, bx - ax);
       let d = carry;
       for (; d < len; d += step) {
-        const q = d / len;
-        trig = Math.max(trig, at + (bt - at) * q);
-        out.push({ x: ax + (bx - ax) * q, y: ay + (by - ay) * q, a: ang, s: s + d, t: trig });
+        const q = d / len, y = ay + (by - ay) * q;
+        trig = Math.max(trig, y);
+        out.push({ x: ax + (bx - ax) * q, y, a: ang, s: s + d, t: trig });
       }
       carry = d - len;
       s += len;
@@ -427,8 +385,93 @@
     return S[lo].s;
   }
 
+  function size(c) {
+    const dpr = Math.min(devicePixelRatio || 1, lowPower ? 1 : 2), w = root.clientWidth, h = innerHeight;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    return { w, h, dpr };
+  }
+
+  const thread = make('canvas', 'na-thread');
+  thread.setAttribute('aria-hidden', 'true');
+  main.append(thread);
+  const tctx = thread.getContext('2d');
+  const BRONZE = [146, 102, 38], GOLD = [218, 178, 98], LIGHT = [255, 241, 204];
+  const blend = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+
+  function drawThread() {
+    const { w, h, dpr } = size(thread);
+    const ctx = tctx, sc = scrollY, P = G.samples, head = G.shown;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!P.length || head < 2) return;
+    const wide = mobile() ? 1.5 : 2.2, weave = mobile() ? 3 : 8;
+    // 畫面上緣往下淡出：捲過去的尾巴自然消失
+    const fadeFrom = sc + h * 0.08, fadeSpan = h * 0.32;
+    const chunks = [];
+    for (let i = 0; i < P.length - 1 && P[i].s <= head; i += 3) {
+      const line = P.slice(i, i + 4).filter((p) => p.s <= head);
+      const m = line[line.length >> 1];
+      if (line.length < 2 || m.y < sc - 30 || m.y > sc + h + 30) continue;
+      const tail = clamp((m.y - fadeFrom) / fadeSpan) * clamp(m.s / 260);
+      if (tail <= 0.01) continue;
+      const tip = clamp((head - m.s) / 140);
+      chunks.push({ line, m, alpha: tail, width: wide * (0.3 + 0.7 * Math.min(tail, 0.35 + tip * 0.65)) });
+    }
+    const trace = (line, offset) => {
+      ctx.beginPath();
+      line.forEach((p, n) => {
+        const o = offset ? Math.sin(p.s * 0.017) * weave * clamp((head - p.s) / 200) * clamp(p.s / 260) : 0;
+        const x = p.x - Math.sin(p.a) * o, y = p.y - sc + Math.cos(p.a) * o;
+        if (n) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+    };
+    ctx.lineJoin = 'round';
+    chunks.forEach((c) => {                                   // 柔光
+      ctx.strokeStyle = `rgba(222,186,112,${0.1 * c.alpha})`; ctx.lineWidth = c.width * 5; trace(c.line);
+    });
+    chunks.forEach((c) => {                                   // 主絲：沿線的明暗做出金屬感
+      const sheen = Math.pow(Math.max(0, Math.sin(c.m.s * 0.0071 + 1.7)), 6);
+      const near = clamp(1 - Math.hypot(c.m.x - G.mouse.x, c.m.y - sc - G.mouse.y) / 150);
+      const rgb = blend(blend(BRONZE, GOLD, 0.5 + 0.5 * Math.sin(c.m.s * 0.021)), LIGHT, Math.max(sheen, near));
+      ctx.strokeStyle = `rgba(${rgb},${c.alpha})`; ctx.lineWidth = c.width * (1 + near * 0.5); trace(c.line);
+    });
+    ctx.lineWidth = 0.7;
+    chunks.forEach((c) => {                                   // 伴絲：像聲波一樣和主絲交纏
+      ctx.strokeStyle = `rgba(188,146,76,${0.6 * c.alpha})`; trace(c.line, true);
+    });
+    let lo = 0;
+    while (lo < P.length - 1 && P[lo + 1].s <= head) lo++;
+    const tip = P[lo];
+    if (tip.y > sc && tip.y < sc + h) {                       // 線頭的一點光
+      const x = tip.x, y = tip.y - sc, r = mobile() ? 9 : 14;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+      glow.addColorStop(0, 'rgba(255,238,190,.85)'); glow.addColorStop(0.3, 'rgba(230,190,105,.3)'); glow.addColorStop(1, 'rgba(230,190,105,0)');
+      ctx.fillStyle = glow; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.fillStyle = '#fff4cf'; ctx.beginPath(); ctx.arc(x, y, mobile() ? 1.4 : 2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  const showThread = (yes) => { thread.style.visibility = yes ? '' : 'hidden'; };
+  let queued = false;
+  function paint() {
+    if (queued || dead) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (!alive() || !G.gate) return;
+      showThread(true);
+      const goal = goalLength();
+      const gap = goal - G.shown;
+      // 敲鈸後第一次長出來時放慢一點，看得到它延伸
+      G.shown = calm || Math.abs(gap) < 2 ? goal : G.shown + gap * (G.shown < 600 ? 0.09 : 0.22);
+      drawThread();
+      if (G.shown !== goal) paint();
+    });
+  }
+
   /* =====================================================================
-     三、WebGL：立體金屬線、主視覺紋理的金鈸、星環
+     三、WebGL：聲音星環與主視覺紋理的金鈸
      ===================================================================== */
   const M = {
     mul(a, b) {
@@ -613,121 +656,25 @@ c.rgb=mix(c.rgb,mix(vec3(.45,.34,.17),vec3(1.,.9,.62),edge),b);gl_FragColor=vec4
     unbind(S, S.disc);
   }
 
-  const threadCanvas = make('canvas', 'na-thread');
-  threadCanvas.setAttribute('aria-hidden', 'true');
-  main.append(threadCanvas);
-
   const stageBox = $('.na-ring');
   const stage = $('#na-stage'), list = $('#na-ring'), panel = $('#na-panel'), ringCanvas = $('#na-ring-gl');
   if (stageBox) stageBox.hidden = false;
 
-  let TG = null, RG = null, ctx2d = null, flat = false;
+  let RG = null, flat = false;
+  function useFlat() {
+    flat = true;
+    ringCanvas.hidden = true;
+    root.classList.add('na-flat');
+  }
   function gl3d(canvas) {
     try {
       const S = scene(canvas);
-      if (S) on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (!flat) { useFlat(); layout(); } });
+      if (S) on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); useFlat(); layout(); });
       return S;
     } catch (err) {
       console.warn('WebGL 無法使用，改用 2D 版：', err.message);
       return null;
     }
-  }
-  let tex2d = null;
-  function useFlat() {
-    flat = true;
-    const c = make('canvas', 'na-thread');
-    c.setAttribute('aria-hidden', 'true');
-    threadCanvas.replaceWith(c);
-    flatCanvas = c;
-    ctx2d = c.getContext('2d');
-    tex2d = asset('thread');
-    tex2d.addEventListener('load', () => paint());
-    ringCanvas.hidden = true;
-    root.classList.add('na-flat');
-  }
-  let flatCanvas = null;
-
-  function size(c, dprMax) {
-    const dpr = Math.min(devicePixelRatio || 1, lowPower ? 1 : dprMax), w = root.clientWidth, h = innerHeight;
-    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-    return { w, h, dpr };
-  }
-
-  let threadMesh = null, dirty = true;
-  const SEG = 14;
-  const zOf = (s) => (Math.sin(s * 0.0062) * 30 + Math.sin(s * 0.0021) * 14) * clamp(s / 500);
-
-  function drawThread3d() {
-    const { w, h, dpr } = size(threadCanvas, 1.75);
-    const S = TG, sc = scrollY, P = G.samples;
-    if (!P.length) return;
-    const fov = 0.62, D = h / (2 * Math.tan(fov / 2));
-    const thick = mobile() ? 4.6 : 7.2;
-    if (dirty) {
-      if (threadMesh) { S.gl.deleteBuffer(threadMesh.vb); S.gl.deleteBuffer(threadMesh.ib); }
-      // 開頭一小段加粗成「接頭」，看得出線是從金鈸裝出來的
-      threadMesh = tube(S.gl, P.map((p) => { const z = zOf(p.s); return [w / 2 + (p.x - w / 2) * ((D - z) / D), -p.y, z, p.s]; }), (p) => thick * (p[3] < 13 ? 1.85 : p[3] < 20 ? 1.35 : 1), SEG);
-      dirty = false;
-    }
-    const cy = -(sc + h / 2);
-    const vp = M.mul(M.persp(fov, w / h, 10, D * 4), M.move(-w / 2, -cy, -D));
-    const mx = G.mouse.x < 0 ? w * 0.7 : G.mouse.x, my = G.mouse.y < 0 ? h * 0.2 : G.mouse.y;
-    begin(S, vp, [w / 2, cy, D], [mx, -(sc + my) + 160, 420], Math.round(w * dpr), Math.round(h * dpr));
-    let n = 0;
-    while (n < P.length && P[n].s <= G.shown) n++;
-    const count = (n - 1) * SEG * 6;
-    if (n > 1) {
-      S.gl.depthMask(false);
-      drawMetal(S, threadMesh, M.move(5, -9, -20), 0, count, 0.3);   // 落影：淺色區塊上也看得出立體
-      S.gl.depthMask(true);
-      drawMetal(S, threadMesh, M.move(0, 0, 0), 0.12, count);
-    }
-    const tip = P[n - 1];
-    if (tip && G.shown > 30) {
-      const r = mobile() ? 14 : 30, roll = G.shown * 0.012, gap = r * 0.18 + Math.abs(Math.sin(roll)) * r * 0.2;
-      const tz = zOf(tip.s) + 18;
-      const at = M.move(w / 2 + (tip.x - w / 2) * ((D - tz) / D), -tip.y, tz);
-      drawCymbal(S, M.chain(at, M.move(-gap, r * 0.1, gap), M.rx(-0.6), M.ry(-0.45 + Math.sin(roll) * 0.25), M.scale(r)), roll * 0.3);
-      drawCymbal(S, M.chain(at, M.move(gap, -r * 0.24, -gap), M.rx(-0.4), M.ry(0.6), M.scale(r * 0.86)), -roll * 0.2 + 2);
-    }
-  }
-
-  function drawThread2d() {
-    const { w, h, dpr } = size(flatCanvas, 2);
-    const ctx = ctx2d, sc = scrollY;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    if (!tex2d.complete) return;
-    const thick = mobile() ? 9 : 14, span = tex2d.width - 14, step = lowPower ? 9 : 5;
-    for (const p of G.samples) {
-      if (p.s > G.shown) break;
-      if (p.y < sc - 40 || p.y > sc + h + 40) continue;
-      let u = (p.s * 0.55) % (span * 2);
-      if (u > span) u = span * 2 - u;
-      const c = Math.cos(p.a), s = Math.sin(p.a);
-      ctx.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, p.x * dpr, (p.y - sc) * dpr);
-      ctx.drawImage(tex2d, u, 0, 6, tex2d.height, -0.5, -thick / 2, step + 1.6, thick);
-    }
-  }
-
-  const showThread = (yes) => { $$('canvas.na-thread').forEach((c) => { c.style.visibility = yes ? '' : 'hidden'; }); };
-
-  let queued = false;
-  function paint() {
-    if (queued || dead) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      if (!alive() || !G.gate) return;
-      if (!flat && !TG) { TG = gl3d(threadCanvas); if (!TG) useFlat(); }
-      showThread(true);
-      const goal = goalLength();
-      const gap = goal - G.shown;
-      // 敲鈸後第一次長出來時放慢一點，看得到它從金鈸延伸
-      G.shown = calm || Math.abs(gap) < 2 ? goal : G.shown + gap * (G.shown < 600 ? 0.09 : 0.22);
-      if (flat) drawThread2d(); else drawThread3d();
-      if (G.shown !== goal) paint();
-    });
   }
 
   /* =====================================================================
@@ -753,16 +700,6 @@ c.rgb=mix(c.rgb,mix(vec3(.45,.34,.17),vec3(1.,.9,.62),edge),b);gl_FragColor=vec4
     return { w, h, half, D, Rx, Rz: Math.min(Rx * 0.62, D * 0.34), tilt: mobile() ? 0.22 : 0.3 };
   };
   const ringView = (g) => M.chain(M.move(0, 0, -g.D), M.rx(g.tilt), M.move(0, mobile() ? -6 : -12, 0));
-  // 引導線接到金色軌道最左側的畫面座標
-  function ringAnchor() {
-    const g = geo();
-    if (flat) return { x: g.w / 2 - g.Rx, y: g.h * 0.52 };
-    const m = M.mul(M.persp(0.62, g.w / g.h, 10, g.D * 4), ringView(g));
-    const p = [-g.Rx, -g.half - 16, 0];
-    const at = [0, 1, 2, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]);
-    return { x: (at[0] / at[3]) * (g.w / 2) + g.w / 2, y: g.h / 2 - (at[1] / at[3]) * (g.h / 2) };
-  }
-
   let ringMesh = null;
   function place() {
     if (!stage || !Ring.near || !Ring.items.length) return;
@@ -786,7 +723,7 @@ c.rgb=mix(c.rgb,mix(vec3(.45,.34,.17),vec3(1.,.9,.62),edge),b);gl_FragColor=vec4
     if (!ringMesh || ringMesh.Rx !== g.Rx) {
       const pts = [];
       for (let k = 0; k <= 180; k++) { const q = (k / 180) * Math.PI * 2; pts.push([Math.sin(q) * g.Rx, -g.half - 16, Math.cos(q) * g.Rz, k * 9]); }
-      ringMesh = tube(S.gl, pts, mobile() ? 2.6 : 5, 12); ringMesh.Rx = g.Rx;
+      ringMesh = tube(S.gl, pts, mobile() ? 1.5 : 2.4, 10); ringMesh.Rx = g.Rx;
     }
     drawMetal(S, ringMesh, M.move(0, 0, 0), 0.12);
     const t = calm ? 1 : performance.now() / 1000;
@@ -965,7 +902,7 @@ c.rgb=mix(c.rgb,mix(vec3(.45,.34,.17),vec3(1.,.9,.62),edge),b);gl_FragColor=vec4
   }
 
   /* ---------- 版面、捲動 ---------- */
-  let pending = false, built = '';
+  let pending = false;
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 60);
   function layout() {
     if (pending || dead) return;
@@ -974,9 +911,6 @@ c.rgb=mix(c.rgb,mix(vec3(.45,.34,.17),vec3(1.,.9,.62),edge),b);gl_FragColor=vec4
       pending = false;
       if (!alive()) return;
       buildPath();
-      const end = G.samples[G.samples.length - 1];
-      const sign = `${G.samples.length}|${Math.round(G.length)}|${end && Math.round(end.x)}|${root.clientWidth}x${innerHeight}|${flat}`;
-      if (sign !== built) { built = sign; dirty = true; }
       place();
       paint();
     });
