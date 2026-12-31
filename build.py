@@ -140,9 +140,14 @@ def heading(eyebrow, title, text='', side='', tag='h2'):
     return f'<div class="head"><div><div class="eyebrow">{eyebrow}</div><{tag}>{title}</{tag}></div>{side}</div>'
 
 
+def cover_path(show):
+    # 節目改版換封面時，可在 shows.json 用 cover 指定得獎當時的圖
+    return show.get('cover', f'assets/podcast-covers/{show["apple_id"]}.jpg')
+
+
 def cover(show, r):
     url = f"https://podcasts.apple.com/tw/podcast/id{show['apple_id']}"
-    img = (f'<img src="{r}assets/podcast-covers/{show["apple_id"]}.jpg" alt="{h(show["name"])} 官方節目封面" '
+    img = (f'<img src="{r}{cover_path(show)}" alt="{h(show["name"])} 節目封面" '
            'width="600" height="600" loading="lazy" decoding="async">')
     return ('<div class="winner-cover has-cover"><div class="cover-fallback"><span class="cover-fallback-brand">NOW AWARDS</span>'
             '<span class="cover-fallback-note">官方封面暫未取得</span></div>'
@@ -180,7 +185,10 @@ def winner_browser(editions, r, show_year):
 
 
 def source_note(e):
-    return (f'<p class="note" style="margin-top:20px">名單來源：{external(e["source"]["url"], h(e["source"]["label"]))}。'
+    label = h(e['source']['label'])
+    if e['source'].get('url'):
+        label = external(e['source']['url'], label)
+    return (f'<p class="note" style="margin-top:20px">名單來源：{label}。'
             '節目直達連結及官方得獎圖卡將於取得核准素材後加入。</p>')
 
 
@@ -374,16 +382,16 @@ def winners_pages():
         rows = ''.join(
             f'<h2><a href="{r}{e["year"]}/">{e["year"]} 第{zh(e["number"])}屆</a>｜{h(a["award"])}</h2><p>得獎者：{h(a["winner"])}</p>'
             for e, a in records)
-        latest_edition, latest_award = records[0]
-        names = '、'.join(f'「{a["award"]}」' for _, a in records)
-        description = f'{show["name"]} 榮獲鬧鐘獎{names}（{latest_edition["year"]}）。'
+        names = '、'.join(f'{e["year"]}「{a["award"]}」' for e, a in records)
+        description = f'{show["name"]} 榮獲鬧鐘獎：{names}。'
         body = ('<section class="section awards" id="winners"><div class="wrap" style="max-width:760px">'
                 f'<div class="eyebrow">NOW AWARDS WINNER</div><h1 style="font-size:clamp(32px,6vw,52px)">{h(show["name"])}</h1>'
                 f'<div class="winner" style="max-width:360px">{art}</div>'
-                f'<article class="reader-body" style="padding-left:0;padding-right:0">{rows}'
+                f'<article class="reader-body" style="padding-left:0;padding-right:0">'
+                + (f'<p class="reader-note">{h(show["note"])}</p>' if show.get('note') else '') + f'{rows}'
                 f'{external(listen, "到 Apple Podcasts 收聽 ↗", "btn darkbtn")} <a class="btn darkbtn" href="{r}winners/">看其他得獎節目 →</a></article></div></section>')
         page(f'winners/{slug}/', f'{show["name"]}｜鬧鐘獎得獎 Podcast', description, body,
-             image=f'assets/podcast-covers/{show["apple_id"]}.jpg',
+             image=cover_path(show),
              schema={'@context': 'https://schema.org', '@type': 'PodcastSeries', 'name': show['name'], 'url': listen,
                      'award': [f'第{zh(e["number"])}屆鬧鐘獎 {a["award"]}' for e, a in records]})
 

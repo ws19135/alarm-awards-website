@@ -88,5 +88,22 @@
     "slug": "small-money-grows",
     "name": "小資變有錢",
     "apple_id": "1626035937"
+  },
+  {
+    "slug": "not-a-patient",
+    "name": "我不是病人，我是卡姊！",
+    "apple_id": "1816381557",
+    "cover": "assets/img/cover-not-a-patient.jpg",
+    "note": "節目現名《其實我們都有病》"
+  },
+  {
+    "slug": "hao-voice",
+    "name": "郝聲音",
+    "apple_id": "1533782597"
+  },
+  {
+    "slug": "teng-hui-wen-unspoken",
+    "name": "鄧惠文 不想說",
+    "apple_id": "1544980529"
   }
 ]
