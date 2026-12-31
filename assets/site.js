@@ -46,10 +46,18 @@ if (search) {
   const render = () => {
     const q = search.value.trim().toLocaleLowerCase();
     const year = $('#winner-year') ? $('#winner-year').value : 'all';
+    const award = $('#winner-award') ? $('#winner-award').value : 'all';
+    const topic = $('#winner-topic') ? $('#winner-topic').value : 'all';
+    const onlyFav = $('#only-fav') && $('#only-fav').getAttribute('aria-pressed') === 'true';
+    let favs = [];
+    if (onlyFav) favs = $$('#winner-grid [data-fav][aria-pressed=true]').map((b) => b.dataset.fav);
     let shown = 0;
     for (const card of cards) {
       const hit = (filter === 'all' || card.dataset.category === filter)
         && (year === 'all' || card.dataset.year === year)
+        && (award === 'all' || card.dataset.award === award)
+        && (topic === 'all' || card.dataset.topics.split(' ').includes(topic))
+        && (!onlyFav || favs.includes(card.dataset.show))
         && card.dataset.search.includes(q);
       card.hidden = !hit;
       card.style.display = hit ? '' : 'none';
@@ -61,7 +69,13 @@ if (search) {
   };
   const reset = () => { highlight = null; render(); };
   search.addEventListener('input', reset);
-  if ($('#winner-year')) $('#winner-year').addEventListener('change', reset);
+  ['#winner-year', '#winner-award', '#winner-topic'].forEach((id) => { if ($(id)) $(id).addEventListener('change', reset); });
+  if ($('#only-fav')) $('#only-fav').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    reset();
+  });
+  $$('#winner-grid [data-fav]').forEach((b) => b.addEventListener('click', () => setTimeout(reset)));
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
     filter = b.dataset.filter;
     pressOne($$('[data-filter]'), b);

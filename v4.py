@@ -1,0 +1,348 @@
+"""V4 品牌體驗：首頁與新模組（聲音探索、測驗、創作者、知識沙龍、品牌合作）。
+
+由 build.py 呼叫 build(b)，b 是 build.py 本身，共用它的資料與版型函式。
+"""
+b = None
+DISCOVERY = QUIZ = CREATORS = EVENTS = FLAGS = None
+
+STATUS = {'completed': '已完成', 'upcoming': '籌備中', 'open': '開放報名', 'closed': '已截止'}
+
+
+def build(module):
+    global b, DISCOVERY, QUIZ, CREATORS, EVENTS
+    b = module
+    DISCOVERY, QUIZ = b.DISCOVERY, b.QUIZ
+    CREATORS, EVENTS = b.load('data/creators.json'), b.load('data/events.json')
+    validate()
+    home()
+    for flag, fn in (('discover', discover), ('quiz', quiz), ('creators', creators), ('events', events), ('partners', partners)):
+        if b.FLAGS[flag]:
+            fn()
+
+
+def validate():
+    for key in DISCOVERY['shows']:
+        assert key in b.SHOWS, f'discovery.json 找不到節目 {key}'
+    assert set(DISCOVERY['shows']) == set(b.SHOWS), '每個節目都要有主題標籤'
+    for s in DISCOVERY['scenarios']:
+        assert set(s['shows']) <= set(b.SHOWS), s['id']
+    for t in QUIZ['types'].values():
+        assert set(t['shows']) <= set(b.SHOWS)
+    for q in QUIZ['questions']:
+        assert {o['type'] for o in q['options']} <= set(QUIZ['types'])
+    ids = [c['creator_id'] for c in CREATORS]
+    assert len(ids) == len(set(ids)), '創作者 ID 重複'
+    known = {a['winner'] for e in b.EDITIONS for a in e['awards']}
+    for c in CREATORS:
+        assert set(c['podcast_ids']) <= set(b.SHOWS) and set(c['award_names']) <= known, c['creator_id']
+    assert known == {n for c in CREATORS for n in c['award_names']}, '有得獎者沒有對應的創作者資料'
+    for e in EVENTS:
+        assert set(e['creator_ids']) <= set(ids), e['id']
+
+
+def records(slug):
+    return [(e, a) for e in reversed(b.EDITIONS) for a in e['awards'] if a['show'] == slug]
+
+
+def pick_card(slug, r, extra=''):
+    """一張節目卡：封面、名稱、主持人、得獎紀錄、推薦原因、收聽與收藏。"""
+    h, show, meta = b.h, b.SHOWS[slug], DISCOVERY['shows'][slug]
+    recs = records(slug)
+    hosts = '、'.join(c['name'] for c in CREATORS if slug in c['podcast_ids'])
+    awards = '、'.join(f'{e["year"]} {a["award"]}' for e, a in recs)
+    art, listen = b.cover(show, r)
+    return (f'<article class="pick" data-show="{slug}">{art}<div class="pick-body"><h3><a href="{r}winners/{slug}/">{h(show["name"])}</a></h3>'
+            f'<p class="pick-host">{h(hosts)}</p><p class="pick-reason">{h(meta["reason"])}</p>'
+            f'<p class="pick-award">{h(awards)}</p><div class="pick-actions">'
+            f'{b.external(listen, "去收聽", "btn primary")}{b.fav_button(slug, show["name"])}{extra}</div></div></article>')
+
+
+def cover_tile(slug, r, caption):
+    h, show = b.h, b.SHOWS[slug]
+    return (f'<li data-slot><a href="{r}winners/{slug}/"><img src="{r}{b.cover_path(show)}" alt="{h(show["name"])} 節目封面" '
+            f'width="600" height="600" loading="lazy" decoding="async"><strong>{h(show["name"])}</strong><span>{h(caption)}</span></a></li>')
+
+
+def journey_panel(e, r):
+    h = b.h
+    n = b.zh(e['number'])
+    if e.get('kv'):
+        image = b.picture(e['kv']['image'], r, e['kv']['alt'], 1600, 900, sizes='(max-width:900px) 100vw, 55vw')
+    elif e.get('photo'):
+        p = e['photo']
+        image = b.picture(p['image'], r, p['alt'], p['width'], p['height'])
+    else:
+        image = b.picture('assets/img/next-stage.jpg', r, '下一屆的舞台意象', 1300, 732, sizes='(max-width:900px) 100vw, 55vw')
+    text = e['description']
+    if e.get('intro'):
+        text = ''.join(e['intro'][0])
+    stats = ''.join(f'<div><dt>{h(t)}</dt><dd>{h(v)}</dd></div>' for v, t in e['stats'])
+    cta = f'看第{n}屆完整回顧' if e['status'] == 'completed' else f'看第{n}屆籌備消息'
+    return (f'<div class="journey-panel" id="journey-{e["year"]}" data-year="{e["year"]}">'
+            f'<div class="journey-art">{image}</div><div class="journey-copy"><p class="journey-year">{e["year"]}<span>{h(e["status_label"])}</span></p>'
+            f'<h3>{h(e["title"])}</h3><p>{h(text)}</p>' + (f'<dl class="journey-stats">{stats}</dl>' if stats else '')
+            + f'<a class="btn primary" href="{r}{e["year"]}/">{cta}</a></div></div>')
+
+
+def home():
+    h, r = b.h, ''
+    e, up = b.LATEST, b.UPCOMING
+    n = b.zh(e['number'])
+    kv = e['kv']
+
+    opening = (
+        '<section class="v4-opening"><div class="v4-kv" id="kv">'
+        + b.picture(kv['image'], r, kv['alt'], 1600, 900, priority=True)
+        + '<button type="button" class="kv-strike" id="kv-strike"><span>敲一下金鈸</span></button>'
+        '<div class="kv-guide" id="kv-guide" hidden><img src="assets/img/mascot.webp" alt="" width="96" height="96">'
+        '<div><p id="kv-line" aria-live="polite">叮！你把我叫醒了。想聽點什麼？</p>'
+        '<a href="discover/">幫我挑一個節目</a><a href="winners/">看得獎名單</a></div></div></div>'
+        '<div class="wrap v4-title"><h1>好聲音，<br>值得被聽見。</h1><div><p class="v4-claim">讓好聲音被聽見，讓創作者被看見。</p>'
+        f'<p>{h(e["hero_lead"])}</p><div class="actions"><a class="btn primary" href="#hall">探索第{n}屆得獎節目</a>'
+        + (f'<a class="btn outline" href="{up["year"]}/">第{b.zh(up["number"])}屆最新消息</a>' if up else '')
+        + '</div></div></div></section>')
+
+    mission = (
+        '<section class="v4-mission" id="mission"><div class="wrap"><h2><span>好的聲音不只是陪伴，</span><br><span>更能喚醒思考、</span><span>創造改變。</span></h2>'
+        '<div class="mission-body"><p>鬧鐘獎由盛德好整合行銷主辦。我們希望透過專業評選與獎項肯定，讓優秀的 Podcast 內容與創作者被更多人看見。</p>'
+        '<dl><div><dt>給聽眾</dt><dd>從得獎節目裡，找到下一個值得收聽的聲音。</dd></div>'
+        '<div><dt>給創作者</dt><dd>讓長期耕耘的作品被認真聆聽、被公開肯定。</dd></div>'
+        '<div><dt>給產業與品牌</dt><dd>在典禮與知識沙龍裡，認識彼此、開始合作。</dd></div></dl></div></div></section>')
+
+    editions = b.EDITIONS
+    tabs = ''.join(
+        f'<button type="button" role="tab" id="tab-{x["year"]}" aria-controls="journey-{x["year"]}" data-year="{x["year"]}" '
+        f'aria-selected="{"true" if x is e else "false"}" tabindex="{0 if x is e else -1}"><strong>{x["year"]}</strong><span>第{b.zh(x["number"])}屆</span></button>'
+        for x in editions)
+    journey = (
+        '<section class="v4-journey" id="editions"><div class="wrap"><div class="v4-head"><h2>每一屆，都是新的聲音。</h2>'
+        '<p>點年份，回到那一年的現場。</p></div>'
+        f'<div class="journey-tabs" role="tablist" aria-label="選擇屆數">{tabs}</div>'
+        f'<div class="journey-panels">{"".join(journey_panel(x, r) for x in editions)}</div></div></section>')
+
+    # 精選名人堂：伺服器放全部節目，前端依週次輪替顯示 8 個（沒有 JavaScript 時顯示前 8 個）
+    seen = {}
+    for a in e['awards']:
+        seen.setdefault(a['show'], []).append(a['award'])
+    tiles = ''.join(cover_tile(slug, r, '、'.join(v)) for slug, v in seen.items())
+    hall = (
+        '<section class="v4-hall" id="hall"><span id="winners"></span><div class="wrap"><div class="v4-head"><h2>榮耀名人堂</h2>'
+        f'<p>{e["year"]} 共 {len(e["awards"])} 座獎項、{len(seen)} 個節目。這裡每週輪替 8 個，順序不代表名次。</p></div>'
+        f'<ul class="cover-wall" id="cover-wall">{tiles}</ul>'
+        '<p class="v4-more"><a class="btn primary" href="winners/">看完整名單</a></p></div></section>')
+
+    chips = ''.join(f'<li><a href="discover/#{s["id"]}">{h(s["label"])}</a></li>' for s in DISCOVERY['scenarios'])
+    discovery = (
+        '<section class="v4-discovery" id="discovery"><div class="wrap"><img src="assets/img/mascot.webp" alt="小鬧" width="520" height="520" loading="lazy">'
+        f'<div><h2><span>今天，想聽</span><span>什麼樣的聲音？</span></h2><p>選一個心情，小鬧從得獎節目裡幫你挑。</p><ul class="mood-list">{chips}</ul>'
+        '<p class="v4-sublink"><a href="quiz/">或做 7 題小測驗，看看你的聆聽人格</a></p></div></div></section>')
+
+    def shot(path, alt, caption, width, height, cls):
+        return (f'<figure class="{cls}"><a href="{b.web(path)}" data-lightbox="{h(caption)}">{b.picture(path, r, alt, width, height)}</a>'
+                f'<figcaption>{h(caption)}</figcaption></figure>')
+
+    g = e['gathering']
+    ceremony = (
+        '<section class="v4-ceremony" id="ceremony"><div class="wrap"><div class="v4-head"><h2>從石垣島，回到現場。</h2>'
+        f'<p>{h(g["intro"])}</p></div><div class="photo-grid">'
+        + shot('assets/img/group-2025.jpg', '第一屆鬧鐘獎最後的大合影', '2025 第一屆・最後合影', 1600, 1600, 'p-main')
+        + shot(g['ceremony']['image'], '第二屆頒獎典禮海報', '2026 第二屆頒獎典禮', g['ceremony']['width'], g['ceremony']['height'], 'p-tall')
+        + ''.join(shot(s['image'], f'{s["title"]} 宣傳圖', f'知識沙龍・{s["title"]}', s['width'], s['height'], 'p-wide') for s in g['salons'][1:3])
+        + f'</div><p class="v4-note">第二屆典禮現場照片整理中。</p><p class="v4-more"><a class="btn primary" href="{e["year"]}/">看第{n}屆完整回顧</a></p></div></section>')
+
+    names = ''.join(f'<li><a href="creators/{c["creator_id"]}/">{h(c["name"])}</a></li>' for c in CREATORS)
+    talks = ''.join(
+        f'<li><a href="events/#{x["id"]}"><time datetime="{x["date"]}">{x["date"][5:].replace("-", "/")}</time>'
+        f'<span><strong>{h(x["title"])}</strong><small>{h("、".join(s[0] for s in x["speakers"]))}</small></span></a></li>'
+        for x in EVENTS if x['type'] == '知識沙龍')
+    community = (
+        '<section class="v4-community" id="community"><div class="wrap"><div><h2>聲音背後的人</h2>'
+        f'<p>歷屆得獎創作者。一個節目可能有好幾位主持人，一位主持人也不只一個身分。</p><ul class="name-cloud">{names}</ul>'
+        '<a class="btn outline" href="creators/">認識創作者</a></div><div><h2>知識沙龍</h2>'
+        f'<p>典禮之外，創作者坐下來聊睡眠、理財與人生。</p><ol class="talk-list">{talks}</ol>'
+        '<a class="btn outline" href="events/">看所有活動</a></div></div></section>')
+
+    steps = ''.join(f'<li><b>{i}</b>{t}</li>' for i, t in enumerate(('研擬辦法', '資格審查', 'AI 初篩', '召集統整', '真人決審'), 1))
+    faces = ''.join(
+        f'<li><img src="assets/img/judges/{k}.webp" alt="" width="345" height="502" loading="lazy"><span>{name}</span></li>'
+        for k, name in (('hao', '郝旭烈'), ('wei', '魏世芬'), ('wan', '宛志蘋'), ('hsieh', '謝文憲'), ('andy', 'Andy')))
+    listen = (
+        '<section class="v4-listen" id="method"><div class="wrap"><div class="v4-head"><h2>不只流量，更看見價值。</h2>'
+        f'<p>第{n}屆採 AI 輔助初篩，最終得獎名單由專業評審團裁決。</p></div><ol class="step-line">{steps}</ol>'
+        f'<ul class="face-row">{faces}</ul><p class="v4-more"><a class="btn primary" href="{e["year"]}/#method">看完整評選機制與評審介紹</a></p></div></section>')
+
+    press = b.press_list()
+    stories = b.EDITORIAL['articles']
+    lead = stories[-1]
+    rows = [('press', x) for x in press[:2]] + [('articles', x) for x in stories[:-1]]
+    listing = ''.join(
+        f'<li><a href="{k}/{x["id"]}.html"><span>{h(x["category"])}・{h(x.get("date") or str(x["year"]))}</span><strong>{h(x["title"])}</strong></a></li>'
+        for k, x in rows)
+    media = (
+        '<section class="v4-media" id="news"><span id="articles"></span><div class="wrap"><div class="v4-head"><h2>鬧鐘響了！</h2>'
+        '<p><a href="news/">新聞中心</a>　<a href="articles/">品牌文章</a></p></div><div class="media-layout">'
+        f'<a class="media-lead" href="articles/{lead["id"]}.html">'
+        + b.picture('assets/img/next-stage.jpg', r, '舞台燈光意象', 1300, 732, sizes='(max-width:900px) 100vw, 58vw')
+        + f'<span>{h(lead["category"])}</span><h3>{h(lead["title"])}</h3><p>{h(lead["summary"])}</p></a>'
+        f'<ul class="media-rows">{listing}</ul></div></div></section>')
+
+    logos = ''.join(
+        f'<li><img src="{x["logo"]}" alt="{h(x["name"])}" width="{x["width"]}" height="{x["height"]}" loading="lazy"></li>'
+        for x in e.get('co_organizers', []) + e.get('sponsors', []))
+    partner = (
+        '<section class="v4-partners" id="partners"><div class="wrap"><h2>一起讓好聲音走得更遠</h2>'
+        f'<p>{e["year"]} 協辦單位與贊助夥伴</p><ul class="logo-row">{logos}</ul>'
+        '<p class="v4-more"><a class="btn primary" href="partners/">了解合作方式</a></p></div></section>')
+
+    body = (opening + mission + journey + hall + discovery + ceremony + community + listen + media + partner
+            + (b.next_section(r, up) if up else '') + b.faq())
+    b.page('', b.SITE['home_title'], b.SITE['description'], body, guide='home',
+           schema=[{'@context': 'https://schema.org', '@type': 'WebSite', 'name': f'{b.SITE["name"]} {b.SITE["name_en"]}',
+                    'url': b.SITE['base_url'], 'inLanguage': 'zh-Hant-TW', 'publisher': b.organization()},
+                   dict({'@context': 'https://schema.org'}, **b.organization())])
+
+
+def intro(title, text, r, crumbs, extra=''):
+    return (f'<section class="v4-intro"><div class="wrap">{b.breadcrumbs(crumbs, r)}<h1>{title}</h1><p>{text}</p>{extra}</div></section>')
+
+
+def discover():
+    h, r = b.h, '../'
+    buttons = ''.join(f'<li><a href="#{s["id"]}" data-mood="{s["id"]}">{h(s["label"])}</a></li>' for s in DISCOVERY['scenarios'])
+    groups = ''
+    for s in DISCOVERY['scenarios']:
+        cards = ''.join(pick_card(x, r) for x in s['shows'])
+        groups += (f'<section class="mood" id="{s["id"]}"><h2>{h(s["label"])}</h2><div class="pick-list">{cards}</div>'
+                   '<button type="button" class="btn darkbtn again">再推薦一個</button></section>')
+    pool = ''.join(pick_card(x, r) for x in b.SHOWS)
+    body = (intro('小鬧聲音探索器', '選一個現在的心情，小鬧從歷屆得獎節目裡挑一個給你。', r, [('聲音探索', None)],
+                  f'<ul class="mood-list" id="mood-list">{buttons}</ul>')
+            + f'<div class="v4-light"><div class="wrap" id="moods">{groups}</div>'
+            '<div class="wrap" id="favorites"><h2>我的收藏</h2><p class="v4-note">只存在你這台裝置的瀏覽器裡，不需要登入。</p>'
+            f'<p id="fav-empty">還沒有收藏。按節目卡上的愛心，就會放到這裡。</p><div class="pick-list" id="fav-list">{pool}</div></div>'
+            f'<div class="wrap"><p class="v4-note">推薦依據：{h(DISCOVERY["source"])}。</p>'
+            '<p class="v4-more"><a class="btn darkbtn" href="../quiz/">做聆聽人格小測驗</a></p></div></div>')
+    b.page('discover/', '聲音探索器｜鬧鐘獎得獎 Podcast 推薦', '依心情與收聽情境，從鬧鐘獎歷屆得獎節目中找到下一個想聽的 Podcast。', body, guide='discover')
+
+
+def quiz():
+    h, r = b.h, '../'
+    items = ''
+    for i, q in enumerate(QUIZ['questions'], 1):
+        opts = ''.join(f'<label><input type="radio" name="q{i}" value="{o["type"]}"><span>{h(o["label"])}</span></label>' for o in q['options'])
+        items += f'<fieldset data-step="{i}"><legend><small>第 {i} 題，共 {len(QUIZ["questions"])} 題</small>{h(q["q"])}</legend>{opts}</fieldset>'
+    results = ''
+    for key, t in QUIZ['types'].items():
+        cards = ''.join(pick_card(x, r) for x in t['shows'])
+        results += (f'<section class="result" id="result-{key}" data-type="{key}" data-name="{h(t["name"])}" data-text="{h(t["text"])}" hidden>'
+                    f'<img src="../assets/img/mascot.webp" alt="小鬧" width="200" height="200"><h2>{h(t["name"])}</h2><p>{h(t["text"])}</p>'
+                    f'<div class="result-actions"><button type="button" class="btn primary make-card">產生分享卡</button>'
+                    '<button type="button" class="btn outline restart">重新測驗</button></div>'
+                    f'<h3>適合你的三個節目</h3><div class="pick-list">{cards}</div></section>')
+    body = (intro('你的聆聽人格', f'7 題，大約 1 分鐘。{h(QUIZ["notice"])}', r, [('聲音探索', 'discover/'), ('聆聽人格測驗', None)])
+            + f'<div class="v4-quiz"><div class="wrap"><noscript><p>看結果需要開啟 JavaScript。</p></noscript><form id="quiz">{items}'
+            '<div class="quiz-nav"><button type="button" class="btn outline" id="quiz-back">上一題</button>'
+            '<progress id="quiz-progress" value="0" max="7" aria-label="作答進度"></progress></div></form>'
+            f'{results}<div id="share" hidden><img id="share-image" alt="聆聽人格分享卡" width="1080" height="1920">'
+            '<p><a class="btn primary" id="share-download" download="now-awards-listening-type.png">下載分享卡</a></p>'
+            '<p class="v4-note">手機也可以長按圖片存到相簿。</p></div></div></div>')
+    b.page('quiz/', '聆聽人格小測驗｜鬧鐘獎', '7 題找出你的聆聽偏好，並獲得得獎 Podcast 推薦與分享卡。', body, guide='discover')
+
+
+def awards_of(c):
+    return [(e, a) for e in reversed(b.EDITIONS) for a in e['awards']
+            if a['show'] in c['podcast_ids'] and a['winner'] in c['award_names']]
+
+
+def creators():
+    h = b.h
+    r = '../'
+    cards = ''
+    for c in CREATORS:
+        show = b.SHOWS[c['podcast_ids'][0]]
+        won = '、'.join(f'{e["year"]} {a["award"]}' for e, a in awards_of(c))
+        cards += (f'<li><a href="{c["creator_id"]}/"><img src="{r}{b.cover_path(show)}" alt="" width="600" height="600" loading="lazy">'
+                  f'<span><strong>{h(c["name"])}</strong><em>{h(show["name"])}</em><small>{h(won)}</small></span></a></li>')
+    body = (intro('創作者聚落', '歷屆鬧鐘獎得獎創作者與他們的節目。想合作或更正資料，歡迎透過官方 Facebook 聯繫主辦團隊。', r, [('創作者', None)])
+            + f'<div class="v4-light"><div class="wrap"><ul class="creator-list">{cards}</ul></div></div>')
+    b.page('creators/', 'Podcast 創作者｜鬧鐘獎歷屆得獎者', '認識鬧鐘獎歷屆得獎 Podcast 創作者、節目與獎項紀錄。', body, guide='winners')
+
+    r = '../../'
+    for c in CREATORS:
+        rows = ''.join(f'<li><a href="{r}{e["year"]}/">{e["year"]} 第{b.zh(e["number"])}屆</a><strong>{h(a["award"])}</strong></li>' for e, a in awards_of(c))
+        events_ = ''.join(f'<li><a href="{r}events/#{x["id"]}">{h(x["title"])}</a></li>' for x in EVENTS if c['creator_id'] in x['creator_ids'])
+        cards = ''.join(pick_card(x, r) for x in c['podcast_ids'])
+        body = (intro(h(c['name']), h(c['biography'] or '鬧鐘獎得獎創作者。'), r, [('創作者', 'creators/'), (c['name'], None)])
+                + f'<div class="v4-light"><div class="wrap"><h2>得獎紀錄</h2><ul class="record-list">{rows}</ul>'
+                + (f'<h2>活動足跡</h2><ul class="record-list">{events_}</ul>' if events_ else '')
+                + f'<h2>節目</h2><div class="pick-list">{cards}</div></div></div>')
+        # 只有得獎資料的人物頁先不放進 sitemap，有專訪或介紹後再開
+        b.page(f'creators/{c["creator_id"]}/', f'{c["name"]}｜鬧鐘獎得獎創作者', f'{c["name"]} 的鬧鐘獎得獎紀錄與 Podcast 節目。', body,
+               guide='winners', listed=bool(c['biography']),
+               schema={'@context': 'https://schema.org', '@type': 'Person', 'name': c['name'],
+                       'award': [f'第{b.zh(e["number"])}屆鬧鐘獎 {a["award"]}' for e, a in awards_of(c)]})
+
+
+def events():
+    h, r = b.h, '../'
+    years = sorted({x['year'] for x in EVENTS}, reverse=True)
+    blocks, schema = '', []
+    up = b.UPCOMING
+    if up:
+        blocks += (f'<section class="event-year" id="y{up["year"]}"><h2>{up["year"]}<span>{STATUS["upcoming"]}</span></h2>'
+                   f'<p>{h(up["next_text"])}</p><p>{b.external(b.SITE["facebook"], "到 Facebook 追蹤公告", "btn darkbtn")}</p></section>')
+    for year in years:
+        edition = next(e for e in b.EDITIONS if e['year'] == year)
+        items = ''
+        for x in [x for x in EVENTS if x['year'] == year]:
+            when = f'{x["date"].replace("-", "/")}　{x["time"]}' if x['date'] else '日期待確認'
+            speakers = ''.join(f'<li><strong>{h(n)}</strong>{h(t)}</li>' for n, t in x['speakers'])
+            image = ''
+            if x['image']:
+                w_, ht = b.size(x['image'])
+                image = (f'<a href="{r}{b.web(x["image"])}" data-lightbox="{h(x["title"])}">'
+                         f'{b.picture(x["image"], r, x["title"], w_, ht, priority=not items and year == years[0])}</a>')
+            items += (f'<article class="event" id="{x["id"]}"><div class="event-art">{image}</div><div>'
+                      f'<p class="event-meta"><span>{h(x["type"])}</span><span>{STATUS[x["status"]]}</span></p><h3>{h(x["title"])}</h3>'
+                      f'<p class="event-when">{h(when)}</p><p>{h(x["summary"])}</p>'
+                      + (f'<ul class="speaker-list">{speakers}</ul>' if speakers else '') + '</div></article>')
+            if x['date']:
+                schema.append({'@context': 'https://schema.org', '@type': 'Event', 'name': x['title'], 'startDate': x['date'],
+                               'location': {'@type': 'Place', 'name': edition['venue'], 'address': edition['venue']},
+                               'organizer': {'@type': 'Organization', 'name': b.LATEST['organizer']}})
+        blocks += (f'<section class="event-year" id="y{year}"><h2>{year}<span>第{b.zh(edition["number"])}屆</span></h2>{items}'
+                   f'<p><a class="btn darkbtn" href="{r}{year}/">看第{b.zh(edition["number"])}屆回顧</a></p></section>')
+    jump = ''.join(f'<li><a href="#y{y}">{y}</a></li>' for y in ([up['year']] if up else []) + years)
+    body = (intro('知識沙龍與活動', '典禮之外的對談、講座與相聚。依年度整理。', r, [('知識沙龍', None)], f'<ul class="mood-list">{jump}</ul>')
+            + f'<div class="v4-light"><div class="wrap">{blocks}</div></div>')
+    b.page('events/', '知識沙龍與年度活動｜鬧鐘獎', '鬧鐘獎歷屆知識沙龍、講者與頒獎典禮活動紀錄。', body, guide='event', schema=schema)
+
+
+def partners():
+    h, r = b.h, '../'
+    e = b.LATEST
+    years = ''
+    for x in reversed(b.EDITIONS):
+        items = x.get('co_organizers', []) + x.get('sponsors', [])
+        if not items:
+            continue
+        logos = ''.join(f'<li><img src="{r}{i["logo"]}" alt="" width="{i["width"]}" height="{i["height"]}" loading="lazy"><span>{h(i["name"])}</span></li>' for i in items)
+        years += f'<h3>{x["year"]} 第{b.zh(x["number"])}屆</h3><ul class="logo-row named">{logos}</ul>'
+    facts = ''.join(f'<div><dt>{h(t)}</dt><dd>{h(v)}</dd></div>' for v, t in e['stats'])
+    source = b.external(e['source']['url'], h(e['source']['label']))
+    ways = (('年度盛典合作', '典禮現場、星光大道與頒獎時刻的品牌參與。'),
+            ('知識沙龍合作', '以一個對大家有用的主題，和創作者坐下來聊。'),
+            ('Podcast 內容合作', '節目專訪、口播或短影音，由節目方確認後執行。'),
+            ('創作者跨界合作', '品牌與得獎創作者一起企劃內容或活動。'),
+            ('活動體驗合作', '讓與會者在現場實際用到產品或服務。'),
+            ('全年內容合作', '頒獎季之外的內容與聚會。'))
+    rows = ''.join(f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in ways)
+    body = (intro('品牌合作', '鬧鐘獎把 Podcast 創作者聚在一起。品牌可以在這裡認識他們，也和他們的聽眾相遇。', r, [('品牌合作', None)],
+                  '<p class="actions">' + b.external(b.SITE['facebook'], '透過 Facebook 洽詢', 'btn primary') + '</p>')
+            + '<div class="v4-light"><div class="wrap">'
+            f'<h2>公開可查的成果</h2><dl class="journey-stats big">{facts}</dl>'
+            f'<p class="v4-note">數字來源：{source}。新聞中心另有 {len(b.EDITORIAL["media"])} 筆媒體連結索引。</p>'
+            f'<p><a class="btn darkbtn" href="{r}news/">看媒體露出</a> <a class="btn darkbtn" href="{r}events/">看知識沙龍</a></p>'
+            '<h2>可以怎麼合作</h2><p class="v4-proposal">以下是企劃提案方向，實際形式與內容以主辦單位確認為準。</p>'
+            f'<ul class="way-list">{rows}</ul><h2>歷屆合作夥伴</h2>{years}</div></div>')
+    b.page('partners/', '品牌合作｜鬧鐘獎 NOW AWARDS', '了解鬧鐘獎的品牌合作方向、歷屆合作夥伴與公開活動成果。', body, guide='partner')

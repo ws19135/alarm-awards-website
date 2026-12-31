@@ -11,6 +11,8 @@ import re
 import shutil
 import sys
 
+import v4
+
 ROOT = pathlib.Path(__file__).resolve().parent
 
 
@@ -23,6 +25,9 @@ SHOWS = {s['slug']: s for s in load('data/shows.json')}
 EDITIONS = sorted((load(p.relative_to(ROOT).as_posix()) for p in (ROOT / 'data/editions').glob('*.json')),
                   key=lambda e: e['year'])
 EDITORIAL = load('data/editorial.json')
+DISCOVERY = load('data/discovery.json')
+QUIZ = load('data/quiz.json')
+FLAGS = load('data/feature-flags.json')
 
 
 def validate():
@@ -75,32 +80,106 @@ def jsonld(data):
             + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>')
 
 
+def web(path):
+    """有 WebP 版本就用 WebP（scripts/optimize_assets.py 產生）。"""
+    candidate = re.sub(r'\.(jpg|png)$', '.webp', path)
+    return candidate if (ROOT / candidate).exists() else path
+
+
+def size(path):
+    """讀 WebP 的寬高，只用標準函式庫。"""
+    data = (ROOT / web(path)).read_bytes()[:40]
+    kind = data[12:16]
+    if kind == b'VP8 ':
+        return int.from_bytes(data[26:28], 'little') & 0x3fff, int.from_bytes(data[28:30], 'little') & 0x3fff
+    if kind == b'VP8L':
+        bits = int.from_bytes(data[21:25], 'little')
+        return (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1
+    if kind == b'VP8X':
+        return int.from_bytes(data[24:27], 'little') + 1, int.from_bytes(data[27:30], 'little') + 1
+    return 1600, 900
+
+
+def picture(path, r, alt, width, height, priority=False, sizes='100vw'):
+    src = web(path)
+    small = re.sub(r'\.webp$', '-800.webp', src)
+    attrs = ' fetchpriority="high"' if priority else ' loading="lazy" decoding="async"'
+    if (ROOT / small).exists():
+        attrs += f' srcset="{r}{small} 800w, {r}{src} {width}w" sizes="{sizes}"'
+    return f'<img src="{r}{src}" alt="{h(alt)}" width="{width}" height="{height}"{attrs}>'
+
+
+HEART = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C5.4 16 3 12.700 3 9.200 3 6.600 5 4.700 7.500 4.700c1.800 0 3.400 1 4.500 2.600 '
+         '1.100-1.600 2.700-2.600 4.500-2.600C19 4.700 21 6.600 21 9.200c0 3.500-2.400 6.800-9 11.100z"/></svg>')
+
+
+def fav_button(slug, name):
+    return f'<button type="button" class="fav" data-fav="{slug}" aria-pressed="false" aria-label="收藏 {h(name)}">{HEART}</button>'
+
+
+def breadcrumbs(crumbs, r):
+    """crumbs 是 [(名稱, 路徑或 None)]；同時輸出看得到的麵包屑與結構化資料。"""
+    trail = [('首頁', '')] + crumbs
+    items = ''.join(f'<li><a href="{r + path if (r + path) else "./"}">{h(name)}</a></li>' if path is not None
+                    else f'<li aria-current="page">{h(name)}</li>' for name, path in trail)
+    data = [dict({'@type': 'ListItem', 'position': i, 'name': name}, **({'item': absolute(path)} if path is not None else {}))
+            for i, (name, path) in enumerate(trail, 1)]
+    return (f'<nav class="crumbs" aria-label="麵包屑"><ol>{items}</ol></nav>'
+            + jsonld({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': data}))
+
+
 PAGES = {}
 SITEMAP = []
 
+FONTS = ('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700'
+         '&family=Noto+Serif+TC:wght@600;900&display=swap')
 
-def page(path, title, description, body, image=None, schema=None, listed=True):
+GUIDES = {
+    'home': ('驚喜小鬧', '叮！要不要讓我挑一個意外的聲音？', [('給我驚喜', 'discover/#surprise'), ('做聆聽人格測驗', 'quiz/')]),
+    'discover': ('聽音小鬧', '選個心情，我幫你挑節目。', [('聲音探索器', 'discover/'), ('聆聽人格測驗', 'quiz/'), ('我的收藏', 'discover/#favorites')]),
+    'winners': ('榮耀小鬧', '這些聲音，值得再聽一次。', [('榮耀名人堂', 'winners/'), ('認識創作者', 'creators/')]),
+    'method': ('知識小鬧', '想知道怎麼評的嗎？', [('評選五步驟', '2026/#method'), ('品牌文章', 'articles/')]),
+    'event': ('旅行小鬧', '跟我回到石垣島。', [('盛典回顧', '2026/'), ('知識沙龍', 'events/')]),
+    'news': ('新聞小鬧', '最新消息在這裡。', [('新聞中心', 'news/'), ('品牌文章', 'articles/')]),
+    'partner': ('合作小鬧', '想一起做點什麼嗎？', [('品牌合作', 'partners/'), ('知識沙龍', 'events/')]),
+}
+
+
+def page(path, title, description, body, image=None, schema=None, listed=True, guide='home'):
     """path 是網址路徑（'' 為首頁，資料夾結尾加 /）。頁內連結一律用相對路徑，換網域不用改。"""
     file = path + 'index.html' if path == '' or path.endswith('/') else path
     r = '../' * file.count('/')
     home = r or './'
     image = image or LATEST['kv']['image']
-    nav = [('歷屆盛典', f'{home}#editions'), ('榮耀名人堂', f'{r}winners/'),
-           ('評選機制', f"{r}{LATEST['year']}/#method"), ('新聞中心', f'{r}news/'), ('品牌文章', f'{r}articles/')]
+    nav = [('年度盛典', f'{home}#editions'), ('榮耀名人堂', f'{r}winners/')]
+    nav += [(t, f'{r}{u}') for flag, t, u in (('discover', '聲音探索', 'discover/'), ('creators', '創作者', 'creators/'),
+                                              ('events', '知識沙龍', 'events/')) if FLAGS[flag]]
+    nav += [('新聞媒體', f'{r}news/')]
+    if FLAGS['partners']:
+        nav.append(('品牌合作', f'{r}partners/'))
     links = ''.join(f'<a href="{u}">{t}</a>' for t, u in nav)
+    drawer = links + f'<a href="{r}articles/">品牌文章</a><a href="{r}{LATEST["year"]}/#method">評選機制</a>'
     pill = ''
     if UPCOMING:
         pill = f'<a class="pill primary" href="{r}{UPCOMING["year"]}/">第{zh(UPCOMING["number"])}屆 · {UPCOMING["year"]}</a>'
-    mobile = ''.join(f'<a href="{u}">{t} ↗</a>' for t, u in (nav[1], nav[3], nav[4]))
-    robots = '<meta name="robots" content="noindex,nofollow">' if SITE['noindex'] else ''
-    helper_links = f'<a href="{r}winners/">🏆 找得獎節目</a><a href="{r}{LATEST["year"]}/#method">🎙 看評選機制</a>'
+    name, line, shortcuts = GUIDES[guide]
+    helper_links = ''.join(f'<a href="{r}{u}">{t}</a>' for t, u in shortcuts)
     if UPCOMING:
-        helper_links += f'<a href="{r}{UPCOMING["year"]}/">🔔 關注第{zh(UPCOMING["number"])}屆</a>'
-    helper_links += f'<a href="{r}news/">📰 看新聞與公告</a><a href="{r}articles/">✦ 讀品牌文章</a>'
+        helper_links += f'<a href="{r}{UPCOMING["year"]}/">關注第{zh(UPCOMING["number"])}屆</a>'
+    stamps = ''.join(f'<li data-stamp="{k}">{t}</li>' for k, t in (('ring', '初次鐘響'), ('explore', '聲音探索者'), ('witness', '榮耀見證者')))
+    robots = '<meta name="robots" content="noindex,nofollow">' if SITE['noindex'] else ''
+    schemas = schema if isinstance(schema, list) else [schema] if schema else []
+    footer_columns = (
+        ('年度盛典', [(f'{e["year"]} 第{zh(e["number"])}屆', f'{r}{e["year"]}/') for e in reversed(EDITIONS)] + [('榮耀名人堂', f'{r}winners/')]),
+        ('探索', [('聲音探索器', f'{r}discover/'), ('聆聽人格測驗', f'{r}quiz/'), ('創作者', f'{r}creators/'), ('知識沙龍', f'{r}events/')]),
+        ('媒體與合作', [('新聞中心', f'{r}news/'), ('品牌文章', f'{r}articles/'), ('品牌合作', f'{r}partners/'), ('常見問題', f'{home}#faq')]),
+    )
+    columns = ''.join(f'<div><h2>{t}</h2>' + ''.join(f'<a href="{u}">{n}</a>' for n, u in items) + '</div>' for t, items in footer_columns)
     head = [
         '<meta charset="utf-8">', robots,
-        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        '<meta name="theme-color" content="#090705">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+        '<meta name="theme-color" content="#080604">',
+        "<script>document.documentElement.className='js'</script>",
         f'<title>{h(title)}</title>',
         f'<meta name="description" content="{h(description)}">',
         f'<link rel="canonical" href="{h(absolute(path))}">',
@@ -112,31 +191,38 @@ def page(path, title, description, body, image=None, schema=None, listed=True):
         f'<meta property="og:url" content="{h(absolute(path))}">',
         f'<meta property="og:image" content="{h(absolute(image))}">',
         '<meta name="twitter:card" content="summary_large_image">',
-        f'<link rel="icon" type="image/jpeg" href="{r}assets/img/mascot.jpg">',
+        f'<link rel="icon" type="image/webp" href="{r}assets/img/mascot.webp">',
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+        # 襯線標題字（SIL OFL）。非阻塞載入，載不到就用系統明體
+        f'<link rel="stylesheet" href="{FONTS}" media="print" onload="this.media=\'all\'">',
         f'<link rel="stylesheet" href="{r}assets/site.css">',
-        jsonld(schema) if schema else '',
+        f'<link rel="stylesheet" href="{r}assets/v4.css">',
+        *[jsonld(x) for x in schemas],
     ]
     PAGES[file] = (
         '<!DOCTYPE html>\n<html lang="zh-Hant-TW"><head>\n' + '\n'.join(x for x in head if x) + '\n</head><body>\n'
         '<a class="skip" href="#main">跳至主要內容</a>'
         f'<header><div class="wrap nav"><a class="brand" href="{home}">{h(SITE["name"])}<small>{h(SITE["name_en"])}</small></a>'
-        f'<nav aria-label="主要導覽">{links}{pill}</nav></div><div class="wrap mobile-editorial">{mobile}</div></header>\n'
+        f'<nav class="nav-wide" aria-label="主要導覽">{links}</nav><div class="nav-end">{pill}'
+        f'<details class="nav-drawer"><summary>選單</summary><nav aria-label="手機導覽">{drawer}</nav></details></div></div></header>\n'
         f'<main id="main">{body}</main>\n'
-        f'<footer><div class="wrap"><b style="color:white;font-size:20px">{h(SITE["name"])}<small>{h(SITE["name_en"])}</small></b>'
-        f'<p>主辦：{h(LATEST["organizer"])}</p>'
-        f'<p>{external(SITE["facebook"], "Facebook")}<a href="{r}news/">新聞中心</a><a href="{r}articles/">品牌文章</a><a href="{home}#faq">常見問題</a></p>'
-        f'<p>{h(SITE["footer_note"])}</p></div></footer>\n'
-        '<aside aria-label="小鬧導覽" class="helper"><div class="helper-panel" hidden id="helper-panel"><strong>叮！我是小鬧（導覽原型）</strong>'
-        f'<p>今天想找哪一種聲音？</p>{helper_links}</div>'
-        '<button aria-controls="helper-panel" aria-expanded="false" class="helper-toggle" id="helper-toggle">◉ 問小鬧</button></aside>\n'
-        f'<script src="{r}assets/site.js" defer></script>\n</body></html>\n')
+        f'<footer><div class="wrap"><div class="foot-top"><div class="foot-brand"><b>{h(SITE["name"])}<small>{h(SITE["name_en"])}</small></b>'
+        f'<p>讓好聲音被聽見，讓創作者被看見。</p><p>主辦：{h(LATEST["organizer"])}</p>'
+        f'<p>{external(SITE["facebook"], "Facebook 官方粉專")}</p></div>{columns}</div>'
+        f'<p class="foot-note">{h(SITE["footer_note"])}</p></div></footer>\n'
+        f'<aside aria-label="小鬧導覽" class="helper"><div class="helper-panel" hidden id="helper-panel"><strong>{name}</strong>'
+        f'<p>{line}</p>{helper_links}<div class="stamps"><p>你的收藏章</p><ul>{stamps}</ul>'
+        '<button type="button" id="reset-local">清除收藏章與收藏</button></div></div>'
+        '<button aria-controls="helper-panel" aria-expanded="false" class="helper-toggle" id="helper-toggle"><span>問小鬧</span></button></aside>\n'
+        f'<script src="{r}assets/site.js" defer></script><script src="{r}assets/v4.js" defer></script>\n</body></html>\n')
     if listed:
         SITEMAP.append(path)
 
 
 def heading(eyebrow, title, text='', side='', tag='h2'):
+    # V4 起標題上方不再放小標；eyebrow 參數保留給舊呼叫
     side = side or (f'<p>{text}</p>' if text else '')
-    return f'<div class="head"><div><div class="eyebrow">{eyebrow}</div><{tag}>{title}</{tag}></div>{side}</div>'
+    return f'<div class="head"><{tag}>{title}</{tag}>{side}</div>'
 
 
 def cover_path(show):
@@ -157,27 +243,36 @@ def winner_card(edition, index, a, r, show_year):
     show = SHOWS[a['show']]
     art, listen = cover(show, r)
     label = f'{edition["year"]} / ' if show_year else ''
-    search = ' '.join((a['award'], show['name'], a['winner'], str(edition['year']))).lower()
-    return (f'<article class="winner" data-search="{h(search)}" data-category="{a["category"]}" data-year="{edition["year"]}" data-name="{h(show["name"])}">'
+    topics = DISCOVERY['shows'][a['show']]['topics']
+    search = ' '.join((a['award'], show['name'], a['winner'], str(edition['year']), *(DISCOVERY['topics'][t] for t in topics))).lower()
+    return (f'<article class="winner" data-search="{h(search)}" data-category="{a["category"]}" data-year="{edition["year"]}" data-name="{h(show["name"])}" data-award="{h(a["award"])}" data-topics="{" ".join(topics)}" data-show="{show["slug"]}">'
             f'{art}<div class="winner-body"><div class="winner-top"><span class="num">{label}WINNER / {index:02d}</span></div>'
             f'<h3><a href="{r}winners/{show["slug"]}/" style="text-decoration:none">{h(show["name"])}</a></h3>'
             f'<p>{h(a["winner"])}</p><span class="award">{h(a["award"])}</span>'
-            f'{external(listen, "收聽節目 ↗", "winner-listen")}</div></article>')
+            f'<div class="winner-actions">{external(listen, "收聽節目 ↗", "winner-listen")}{fav_button(show["slug"], show["name"])}</div></div></article>')
 
 
 def winner_browser(editions, r, show_year):
     cards = ''.join(winner_card(e, i, a, r, show_year) for e in editions for i, a in enumerate(e['awards'], 1))
+    cards = cards.replace(' loading="lazy"', ' fetchpriority="high"', 1).replace(' loading="lazy"', '', 3)  # 首屏封面不延後載入
     awards = [a for e in editions for a in e['awards']]
     regular = sum(a['category'] == 'regular' for a in awards)
     years = ''
     if show_year and len(editions) > 1:
         options = ''.join(f'<option value="{e["year"]}">{e["year"]} 第{e["number"]}屆</option>' for e in reversed(editions))
         years = f'<select id="winner-year" aria-label="得獎年度" class="filter"><option value="all">所有屆數</option>{options}</select>'
-    return ('<div class="searchbar"><input aria-label="搜尋得獎者" id="search" placeholder="搜尋節目、獎項、創作者…" type="search">'
+    names = dict.fromkeys(a['award'] for a in awards)
+    award_select = ('<select id="winner-award" aria-label="獎項" class="filter"><option value="all">所有獎項</option>'
+                    + ''.join(f'<option>{h(n)}</option>' for n in names) + '</select>')
+    used = {t for a in awards for t in DISCOVERY['shows'][a['show']]['topics']}
+    topic_select = ('<select id="winner-topic" aria-label="主題" class="filter"><option value="all">所有主題</option>'
+                    + ''.join(f'<option value="{k}">{v}</option>' for k, v in DISCOVERY['topics'].items() if k in used) + '</select>')
+    return ('<div class="searchbar"><input aria-label="搜尋得獎者" id="search" placeholder="搜尋節目、獎項、創作者、主題…" type="search">'
             '<button aria-pressed="true" class="filter" data-filter="all">全部</button>'
             f'<button aria-pressed="false" class="filter" data-filter="regular">{regular} 個一般獎項</button>'
             '<button aria-pressed="false" class="filter" data-filter="special">多元發展</button>'
-            f'{years}<button class="btn darkbtn" id="random">✦ 小鬧推薦一個</button></div>'
+            f'{years}{award_select}{topic_select}<button class="filter" id="only-fav" aria-pressed="false">只看收藏</button>'
+            '<button class="btn darkbtn" id="random">小鬧推薦一個</button></div>'
             f'<div aria-live="polite" class="note" id="count">顯示 {len(awards)} / {len(awards)} 筆得獎紀錄</div>'
             f'<div class="winner-grid" id="winner-grid">{cards}</div>'
             '<p class="empty" id="winner-empty" hidden>找不到符合的紀錄，換個關鍵字試試！</p>')
@@ -204,7 +299,7 @@ def stats(e):
 def edition_cards(r, selected):
     cards = []
     for e in EDITIONS:
-        current = ' aria-current="page" aria-selected="true"' if e is selected else ''
+        current = ' aria-current="page"' if e is selected else ''
         cards.append(f'<a class="edition" style="text-decoration:none" href="{r}{e["year"]}/"{current}><strong>{e["year"]}</strong>'
                      f'<small>第 {e["number"]:02d} 屆</small><span class="status">{h(e["status_label"])}</span></a>')
     return f'<div aria-label="選擇屆數" class="edition-tabs">{"".join(cards)}</div>'
@@ -248,7 +343,7 @@ def media_groups(years=None):
 
 
 def next_section(r, e, number=''):
-    return (f'<section class="next" id="next"><div class="wrap"><div class="eyebrow">{number}NEXT CHAPTER · {e["year"]}</div>'
+    return (f'<section class="next" id="next"><div class="wrap">'
             f'<h2>下一次鐘響，<br>會不會是你？</h2><p>{h(e["next_text"])}</p>'
             f'{external(SITE["facebook"], f"追蹤第{zh(e['number'])}屆最新消息 ↗", "btn darkbtn")}</div></section>')
 
@@ -263,49 +358,6 @@ def organization():
             'sameAs': [SITE['facebook']]}
 
 
-def home():
-    e, r = LATEST, ''
-    n = zh(e['number'])
-    pending = f'<a class="btn outline" href="{UPCOMING["year"]}/">第{zh(UPCOMING["number"])}屆{h(UPCOMING["status_label"])}</a>' if UPCOMING else ''
-    speech = '第%s屆，下一次鐘響見！' % zh(UPCOMING['number']) if UPCOMING else '下一次鐘響見！'
-    date = datetime.date.fromisoformat(e['date'])
-    body = [
-        '<section class="hero"><div class="brand-kv">'
-        f'<img src="{e["kv"]["image"]}" alt="{h(e["kv"]["alt"])}" width="1600" height="900" fetchpriority="high">'
-        '</div>'
-        f'<div class="wrap hero-inner"><div><div class="eyebrow">{e["year"]} / 第{n}屆盛典回顧</div><h1>好聲音，<br>值得被<em>聽見。</em></h1>'
-        f'<p>{h(e["hero_lead"])}</p><div class="actions"><a class="btn primary" href="#winners">探索第{n}屆得獎者 ↗</a>{pending}</div></div>'
-        f'<div class="hero-art"><button aria-label="點擊小鬧，查看下一句導覽" class="ring-target" id="ring" data-next-line="{h(speech)}">'
-        '<img alt="小鬧：金色銅鈸造型、眨眼揮手的角色" class="clock" id="clock" src="assets/img/mascot.jpg"></button>'
-        '<div aria-live="polite" class="speech" id="speech">叮！今天想聽什麼？</div><span class="art-label">點擊小鬧 · 探索好聲音</span></div></div></section>',
-        '<div class="ticker">WAKE UP ✦ LISTEN UP ✦ 好聲音值得被聽見 ✦ WAKE UP ✦ LISTEN UP</div>',
-        '<section class="section" id="editions"><div class="wrap">'
-        + heading('01 / THE JOURNEY', '每一屆，都是新的聲音。', '從創作者的第一次相聚，到跨海盛典，再到下一屆的期待。')
-        + edition_cards(r, e)
-        + f'<div class="edition-panel"><div><h3>{h(e["title"])}</h3><p>{h(e["description"])}</p>'
-        f'<a class="btn darkbtn" href="{e["year"]}/">看第{n}屆完整回顧 ↗</a></div>{stats(e)}</div></div></section>',
-        '<section class="section awards" id="winners"><div class="wrap">'
-        + heading('02 / HALL OF FAME', f'{e["year"]} 榮耀名人堂', summary_line(e) + '用節目、獎項或創作者名稱找尋你的下一段好聲音。')
-        + winner_browser([e], r, False) + source_note(e)
-        + '<p><a class="btn darkbtn" href="winners/">看歷屆得獎節目 ↗</a></p></div></section>',
-        '<section class="section method" id="method"><div class="wrap">'
-        + heading(f'03 / HOW WE LISTEN · {e["year"]}', '不只流量，更看見價值。', f'第{n}屆採 AI 輔助初篩，最終得獎名單由專業評審團裁決。')
-        + f'<a class="btn primary" href="{e["year"]}/#method">看完整評選機制 ↗</a></div></section>',
-        '<section class="section awards" id="news"><div class="wrap">'
-        + heading('04 / NEWSROOM', '鬧鐘響了！', side='<a class="btn darkbtn" href="news/">前往新聞中心 ↗</a>')
-        + f'<div class="news-grid editorial-grid">{"".join(press_card(x, r) for x in press_list()[:3])}</div></div></section>',
-        '<section class="section article-zone" id="articles"><div class="wrap">'
-        + heading('05 / NOW STORIES', '聲音之外，還有故事。', '從創作者的聲音、評選背後的知識，到盛典的故事。')
-        + f'<div class="news-grid editorial-grid">{"".join(editorial_card(x, "articles", r) for x in EDITORIAL["articles"][:3])}</div>'
-        '<p><a class="btn primary" href="articles/">看全部文章 ↗</a></p></div></section>',
-        next_section(r, UPCOMING, '06 / ') if UPCOMING else '',
-        faq('07 / '),
-    ]
-    page('', SITE['home_title'], SITE['description'], ''.join(body),
-         schema={'@context': 'https://schema.org', '@type': 'WebSite', 'name': f'{SITE["name"]} {SITE["name_en"]}',
-                 'url': SITE['base_url'], 'inLanguage': 'zh-Hant-TW', 'publisher': organization()})
-
-
 def ordinal(n):
     if 10 <= n % 100 <= 20:
         return 'TH'
@@ -317,7 +369,7 @@ def story(e, r):
     photo = e.get('photo')
     figure = ''
     if photo:
-        figure = (f'<figure><img src="{r}{photo["image"]}" alt="{h(photo["alt"])}" width="{photo["width"]}" height="{photo["height"]}">'
+        figure = (f'<figure><a href="{r}{web(photo["image"])}" data-lightbox="{h(photo["caption"])}">{picture(photo["image"], r, photo["alt"], photo["width"], photo["height"])}</a>'
                   f'<figcaption>{h(photo["caption"])}</figcaption></figure>')
     note = f'<p class="note">{h(e["pending_note"])}</p>' if e.get('pending_note') else ''
     return f'<section class="section story"><div class="wrap"><h2>{h(e["title"])}</h2>{paragraphs}{figure}{note}</div></section>'
@@ -343,8 +395,8 @@ def gathering(e, r):
     g = e['gathering']
 
     def card(x, cls=''):
-        return (f'<figure class="gather-card{cls}"><img src="{r}{x["image"]}" alt="{h(x["title"])} 宣傳圖" '
-                f'width="{x["width"]}" height="{x["height"]}" loading="lazy" decoding="async">'
+        return (f'<figure class="gather-card{cls}"><a href="{r}{web(x["image"])}" data-lightbox="{h(x["title"])}">'
+                f'{picture(x["image"], r, x["title"] + " 宣傳圖", x["width"], x["height"])}</a>'
                 f'<figcaption><small>{h(x["date"])}</small><strong>{h(x["title"])}</strong><span>{h(x["people"])}</span></figcaption></figure>')
 
     invite = ''
@@ -363,10 +415,16 @@ def edition_page(e):
     n = zh(e['number'])
     title = f'第{n}屆鬧鐘獎（{e["year"]}）'
     body = ['<section class="section" id="editions"><div class="wrap">'
-            + heading(f'THE JOURNEY · {e["year"]}', f'第{n}屆鬧鐘獎', tag='h1')
+            + breadcrumbs([(f'{e["year"]} 第{n}屆', None)], r)
+            + heading('', f'第{n}屆鬧鐘獎', tag='h1')
             + edition_cards(r, e)
-            + ('' if e.get('intro') else f'<div class="edition-panel"><div><h3>{h(e["title"])}</h3><p>{h(e["description"])}</p></div>{stats(e)}</div>')
+            + ('' if e.get('intro') else f'<div class="edition-panel"><div><h2>{h(e["title"])}</h2><p>{h(e["description"])}</p></div>{stats(e)}</div>')
             + '</div></section>']
+    if e.get('gathering'):
+        steps = (('石垣島相聚', '#gathering'), ('知識沙龍', '../events/'), ('星光大道與頒獎', '#moments'),
+                 ('得獎節目', '#winners'), ('創作者', '../creators/'), ('評選機制', '#method'))
+        body.append('<nav class="story-rail" aria-label="本屆回顧路線"><ol class="wrap">'
+                    + ''.join(f'<li><a href="{u}">{t}</a></li>' for t, u in steps) + '</ol></nav>')
     if e.get('intro'):
         body.append(story(e, r))
     body.append(partners(e, r))
@@ -400,7 +458,8 @@ def edition_page(e):
     suffix = {'completed': '得獎名單與盛典回顧', 'upcoming': '報名與最新消息', 'archive': '歷史回顧'}[e['status']]
     # 還沒有內容的舊屆次先不放進 sitemap
     page(f'{e["year"]}/', f'{title}{suffix}｜Podcast 大獎', e['description'], ''.join(body),
-         image=image, schema=schema, listed=e['status'] != 'archive' or bool(e['awards'] or e.get('intro')))
+         image=image, schema=schema, listed=e['status'] != 'archive' or bool(e['awards'] or e.get('intro')),
+         guide='event' if e['status'] == 'completed' else 'home')
 
 
 def winners_pages():
@@ -408,29 +467,40 @@ def winners_pages():
     with_awards = [e for e in EDITIONS if e['awards']]
     body = ('<section class="section awards" id="winners"><div class="wrap">'
             + heading('HALL OF FAME', '榮耀名人堂', '歷屆鬧鐘獎得獎 Podcast 節目。', tag='h1')
-            + winner_browser(list(reversed(with_awards)), r, True) + '</div></section>')
-    page('winners/', '歷屆得獎 Podcast 節目｜鬧鐘獎榮耀名人堂', '歷屆鬧鐘獎得獎 Podcast 節目、主持人與獎項一次看。', body)
+            + '<h2 class="sr-only">歷屆得獎節目</h2>' + winner_browser(list(reversed(with_awards)), r, True) + '</div></section>')
+    page('winners/', '歷屆得獎 Podcast 節目｜鬧鐘獎榮耀名人堂', '歷屆鬧鐘獎得獎 Podcast 節目、主持人與獎項一次看。', body, guide='winners')
     for slug, show in SHOWS.items():
         records = [(e, a) for e in reversed(with_awards) for a in e['awards'] if a['show'] == slug]
         if not records:
             continue
         r = '../../'
         art, listen = cover(show, r)
-        rows = ''.join(
-            f'<h2><a href="{r}{e["year"]}/">{e["year"]} 第{zh(e["number"])}屆</a>｜{h(a["award"])}</h2><p>得獎者：{h(a["winner"])}</p>'
-            for e, a in records)
+        rows = '<ul class="record-list">' + ''.join(
+            f'<li><a href="{r}{e["year"]}/">{e["year"]} 第{zh(e["number"])}屆</a><strong>{h(a["award"])}</strong><span>{h(a["winner"])}</span></li>'
+            for e, a in records) + '</ul>'
+        meta = DISCOVERY['shows'][slug]
+        tags = ''.join(f'<li>{DISCOVERY["topics"][t]}</li>' for t in meta['topics'])
+        others = [k for k in SHOWS if k != slug and set(DISCOVERY['shows'][k]['topics']) & set(meta['topics'])
+                  and any(a['show'] == k for e in with_awards for a in e['awards'])]
+        others.sort(key=lambda k: -len(set(DISCOVERY['shows'][k]['topics']) & set(meta['topics'])))
+        related = ''.join(
+            f'<li><a href="{r}winners/{k}/"><img src="{r}{cover_path(SHOWS[k])}" alt="" width="600" height="600" loading="lazy">'
+            f'<strong>{h(SHOWS[k]["name"])}</strong></a></li>' for k in others[:4])
         names = '、'.join(f'{e["year"]}「{a["award"]}」' for e, a in records)
         description = f'{show["name"]} 榮獲鬧鐘獎：{names}。'
-        body = ('<section class="section awards" id="winners"><div class="wrap" style="max-width:760px">'
-                f'<div class="eyebrow">NOW AWARDS WINNER</div><h1 style="font-size:clamp(32px,6vw,52px)">{h(show["name"])}</h1>'
-                f'<div class="winner" style="max-width:360px">{art}</div>'
-                f'<article class="reader-body" style="padding-left:0;padding-right:0">'
-                + (f'<p class="reader-note">{h(show["note"])}</p>' if show.get('note') else '') + f'{rows}'
-                f'{external(listen, "到 Apple Podcasts 收聽 ↗", "btn darkbtn")} <a class="btn darkbtn" href="{r}winners/">看其他得獎節目 →</a></article></div></section>')
+        body = ('<section class="section awards show-page" id="winners" data-witness><div class="wrap">'
+                + breadcrumbs([('榮耀名人堂', 'winners/'), (show['name'], None)], r)
+                + f'<div class="show-head"><div class="winner">{art}</div><div><h1>{h(show["name"])}</h1>'
+                f'<ul class="tag-list">{tags}</ul><p>{h(meta["reason"])}</p>'
+                + (f'<p class="reader-note">{h(show["note"])}</p>' if show.get('note') else '')
+                + f'<div class="pick-actions">{external(listen, "到 Apple Podcasts 收聽 ↗", "btn darkbtn")}{fav_button(slug, show["name"])}</div></div></div>'
+                f'<h2>得獎紀錄</h2>{rows}'
+                + (f'<h2>你可能也喜歡</h2><ul class="related-list">{related}</ul>' if related else '')
+                + f'<p><a class="btn darkbtn" href="{r}winners/">看其他得獎節目</a></p></div></section>')
         page(f'winners/{slug}/', f'{show["name"]}｜鬧鐘獎得獎 Podcast', description, body,
              image=cover_path(show),
              schema={'@context': 'https://schema.org', '@type': 'PodcastSeries', 'name': show['name'], 'url': listen,
-                     'award': [f'第{zh(e["number"])}屆鬧鐘獎 {a["award"]}' for e, a in records]})
+                     'award': [f'第{zh(e["number"])}屆鬧鐘獎 {a["award"]}' for e, a in records]}, guide='winners')
 
 
 def news_controls(kind, types):
@@ -459,21 +529,21 @@ def index_pages():
     body = ('<section class="section awards" id="news"><div class="wrap">'
             + heading('NEWSROOM', '鬧鐘響了！', side=external(SITE['facebook'], '前往 Facebook 最新公告 ↗', 'btn darkbtn'), tag='h1')
             + '<p class="note">新聞發布與媒體聯播索引。重要公告仍以 Facebook 官方粉專為準。</p>' + statline()
-            + news_controls('news', ['新聞稿整理', '媒體報導'])
+            + news_controls('news', ['新聞稿整理', '媒體報導']) + '<h2 class="sr-only">新聞列表</h2>'
             + f'<p class="note editorial-count" id="list-count" aria-live="polite" data-kind="news">{count}</p>'
             + f'<div class="news-grid editorial-grid" id="list">{"".join(press_card(x, r) for x in press_list())}{media_groups()}</div>'
             + '<p class="empty" id="list-empty" hidden>這個分類暫無內容，後續將依公告及審稿進度更新。</p>'
             + f'<p class="note" style="margin-top:20px">新聞稿頁使用主辦方提供的正式標題及媒體清單；內文為摘要整理，非新聞稿逐字全文。{len(EDITORIAL["media"])} 筆連結為新聞的媒體露出索引，不代表 {len(EDITORIAL["media"])} 篇獨立採訪。</p></div></section>')
-    page('news/', '鬧鐘獎新聞中心｜Podcast 大獎新聞與媒體報導', '鬧鐘獎新聞發布與媒體報導索引。', body)
+    page('news/', '鬧鐘獎新聞中心｜Podcast 大獎新聞與媒體報導', '鬧鐘獎新聞發布與媒體報導索引。', body, guide='news')
     articles = EDITORIAL['articles']
     body = ('<section class="section article-zone" id="articles"><div class="wrap">'
             + heading('NOW STORIES', '聲音之外，還有故事。', '從創作者的聲音、評選背後的知識，到盛典的故事，讓好內容不只存在於頒獎的那一天。', tag='h1')
-            + news_controls('articles', ['品牌觀點', '評選知識', '盛典故事'])
+            + news_controls('articles', ['品牌觀點', '評選知識', '盛典故事']) + '<h2 class="sr-only">文章列表</h2>'
             + f'<p class="note editorial-count" id="list-count" aria-live="polite" data-kind="articles">顯示 {len(articles)} 筆文章</p>'
             + f'<div class="news-grid editorial-grid" id="list">{"".join(editorial_card(x, "articles", r) for x in articles)}</div>'
             + '<p class="empty" id="list-empty" hidden>這個分類暫無內容，後續將依公告及審稿進度更新。</p>'
             + '<p class="note" style="margin-top:20px">目前的示範文章為編輯草稿，正式發布前需主辦單位審稿；未來可擴充創作者專訪、得獎節目推薦與產業觀察。</p></div></section>')
-    page('articles/', '鬧鐘獎品牌文章｜Podcast 觀點與盛典故事', '鬧鐘獎的 Podcast 觀點、評選知識與盛典故事。', body)
+    page('articles/', '鬧鐘獎品牌文章｜Podcast 觀點與盛典故事', '鬧鐘獎的 Podcast 觀點、評選知識與盛典故事。', body, guide='news')
 
 
 def reading_pages():
@@ -492,20 +562,20 @@ def reading_pages():
                 refs = f'<div class="sources"><h2>{title}</h2><div class="{box}">{links}</div></div>'
             date = f' / {h(x["date"])}' if x.get('date') else ''
             body = ('<div class="wrap" style="max-width:850px"><article class="reader-body">'
-                    f'<div class="eyebrow">{h(x["category"])} / {x["year"]}{date}</div><h1>{h(x["title"])}</h1>'
+                    f'<p class="article-meta">{h(x["category"])} / {x["year"]}{date}</p><h1>{h(x["title"])}</h1>'
                     f'<p class="reader-note">{note}</p>{text}{refs}'
                     f'<p><a class="btn darkbtn" href="{r}{back}">返回列表</a> <a class="btn darkbtn" href="{r}winners/">探索榮耀名人堂 →</a></p></article></div>')
             schema = None
             if x.get('date'):
                 schema = {'@context': 'https://schema.org', '@type': 'Article', 'headline': x['title'],
                           'datePublished': x['date'], 'publisher': organization()}
-            page(f'{kind}/{x["id"]}.html', f'{x["title"]}｜鬧鐘獎', x['summary'], body, schema=schema)
+            page(f'{kind}/{x["id"]}.html', f'{x["title"]}｜鬧鐘獎', x['summary'], body, schema=schema, guide='news')
 
 
 def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / '_site').resolve()
     assert out != ROOT and out not in ROOT.parents, '輸出資料夾不可以是網站原始碼本身'
-    home()
+    v4.build(sys.modules[__name__])
     for e in EDITIONS:
         edition_page(e)
     winners_pages()
