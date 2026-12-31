@@ -272,7 +272,7 @@ def home():
     body = [
         '<section class="hero"><div class="brand-kv">'
         f'<img src="{e["kv"]["image"]}" alt="{h(e["kv"]["alt"])}" width="1600" height="900" fetchpriority="high">'
-        f'<div class="kv-meta"><span>THE {e["number"]}{ordinal(e["number"])} NOW AWARDS · {e["year"]}</span><span>{date.month:02d}.{date.day:02d} / {h(e["venue_short"])}</span></div></div>'
+        '</div>'
         f'<div class="wrap hero-inner"><div><div class="eyebrow">{e["year"]} / 第{n}屆盛典回顧</div><h1>好聲音，<br>值得被<em>聽見。</em></h1>'
         f'<p>{h(e["hero_lead"])}</p><div class="actions"><a class="btn primary" href="#winners">探索第{n}屆得獎者 ↗</a>{pending}</div></div>'
         f'<div class="hero-art"><button aria-label="點擊小鬧，查看下一句導覽" class="ring-target" id="ring" data-next-line="{h(speech)}">'
