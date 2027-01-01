@@ -1,0 +1,102 @@
+/* 入圍展廳。基本樣式是格狀封面牆（清單模式、沒有 JavaScript）；html.js 且未切清單時才排成弧形展牆 */
+.nh{--g:#d6ac62;--g2:#f3d795;--c:#f5e3be;--m:#b7a88b;--l:#d6ac6240;background:#080604;color:var(--c)}
+.nh-head{margin-right:auto;min-width:0}
+.nh-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(19px,2.4vw,28px);line-height:1.3;margin:0;color:var(--c);white-space:nowrap}
+.nh-head p{color:var(--m);margin:0;font-size:13px}
+.nh-room{position:relative}
+.nh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:4px;border:1px solid #d6ac6288;background:#080604cc;color:var(--c);font:700 14px/1.4 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+.nh-gold{background:linear-gradient(115deg,#e9cd8f,#b48136);border-color:#e9cd8f;color:#1d1308}
+.nh-bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px max(4%,14px);position:relative;z-index:3}
+.nh-award{min-height:44px;max-width:60vw;border-radius:4px;border:1px solid #d6ac6288;background:#120c07;color:var(--c);padding:0 10px;font:inherit;font-size:14px}
+html:not(.js) .nh-bar,html:not(.js) .nh-filter,html:not(.js) .nh-guide,html:not(.js) .nh-turn{display:none}
+
+/* 格狀 */
+.nh-wall{list-style:none;margin:0 auto;padding:10px 0 40px;width:min(1180px,92%);display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:18px 14px}
+.nh-card{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.nh-card img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;border:1px solid var(--l)}
+.nh-wall .win img{border:3px solid var(--g)}
+.nh-name{display:block;margin-top:7px;line-height:1.4;font-size:14px;font-weight:700}
+.nh-meta{display:block;font-size:12px;color:var(--m)}
+.nh-wall .plaque{display:none}
+.nh:not(.list) .nh-filter{display:none}
+.nh-filter{width:min(1180px,92%);margin:auto}
+.nh-q{width:100%;min-height:46px;border-radius:4px;border:1px solid #d6ac6266;background:#120c07;color:var(--c);padding:0 14px;font:inherit;margin-bottom:10px}
+.nh-seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.nh-seg [aria-pressed=true]{background:var(--g);color:#1d1308;border-color:var(--g)}
+.nh-empty{width:min(1180px,92%);margin:auto;padding:0 0 30px;color:var(--m)}
+.nh.list .nh-guide,.nh.list .nh-turn{display:none}
+
+/* 弧形展牆 */
+html.js .nh:not(.list) .nh-room{height:clamp(520px,calc(100svh - 82px),760px);overflow:clip;background:
+ radial-gradient(45% 38% at 50% 0,#dab56e33,transparent 75%),radial-gradient(70% 22% at 50% 100%,#6b4716aa,transparent 70%),linear-gradient(#080604,#120b06 68%,#060403)}
+html.js .nh:not(.list) .nh-bar{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(#080604f2 55%,transparent)}
+.nh-bar>select,.nh-bar>button{pointer-events:auto}
+html.js .nh:not(.list) .nh-stage{position:absolute;inset:0;perspective:var(--p);perspective-origin:50% var(--oy);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.nh-stage.dragging{cursor:grabbing!important}
+html.js .nh:not(.list) .nh-wall{position:absolute;display:block;left:50%;top:var(--oy);width:0;padding:0;margin:0;transform-style:preserve-3d}
+html.js .nh:not(.list) .nh-wall li{position:absolute;left:calc(var(--cw) / -2);width:var(--cw);height:var(--cw);backface-visibility:hidden;visibility:hidden}
+html.js .nh:not(.list) .nh-card{height:100%;border-radius:8px;background:#1b120a;box-shadow:0 0 0 1px #d6ac6255,0 18px 34px #000b;transition:filter .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+html.js .nh:not(.list) .nh-card img{height:100%;border:0;pointer-events:none}
+html.js .nh:not(.list) .nh-name,html.js .nh:not(.list) .nh-meta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.js .nh:not(.list) .win .nh-card{box-shadow:0 0 0 4px var(--g),0 0 38px #e8c27a66,0 18px 34px #000b}
+html.js .nh:not(.list) .win::after{content:"得獎";position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);padding:1px 14px;border-radius:99px;background:linear-gradient(115deg,#f1d89c,#b48136);color:#1d1308;font-weight:800;font-size:calc(var(--cw) * .072);line-height:1.6;white-space:nowrap;pointer-events:none}
+html.js .nh:not(.list) .nh-card:hover,html.js .nh:not(.list) .nh-card:focus-visible{filter:brightness(1.14);box-shadow:0 0 0 4px var(--g2),0 0 50px #f3d79588}
+html.js .nh:not(.list) li.dim .nh-card{filter:brightness(.2) saturate(.4);box-shadow:0 0 0 1px #d6ac6222}
+.nh:not(.list) li.dim::after{opacity:.2}
+.nh.list li.dim,.nh li[hidden]{display:none}
+html.js .nh:not(.list) .nh-wall li.plaque{display:grid;place-content:center;text-align:center;border-radius:8px;box-shadow:0 0 0 1px #d6ac6255;background:linear-gradient(145deg,#2b1c0c,#100b07);font:900 calc(var(--cw) * .17)/1.5 var(--serif);color:var(--g2);letter-spacing:.08em}
+.plaque small{display:block;font-size:calc(var(--cw) * .085);color:var(--m)}
+
+/* 小鬧與金台 */
+.nh-guide{position:absolute;z-index:2;left:50%;bottom:0;width:calc(var(--mh,160px) * 1.6);transform:translateX(-50%);pointer-events:none}
+.nh-podium{position:absolute;left:50%;bottom:calc(var(--mh,160px) * -.22);width:calc(var(--mh,160px) * 1.55);height:calc(var(--mh,160px) * .56);transform:translateX(-50%);border-radius:50%;background:radial-gradient(50% 50% at 50% 38%,#7a5524,#37240d 70%);box-shadow:inset 0 2px 0 #f3d795cc,0 -2px 40px #d6ac6244,0 20px 30px #000c}
+.nh-nao{position:relative;display:block;width:var(--mh,160px);height:var(--mh,160px);margin:0 auto calc(var(--mh,160px) * .02);padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
+.nh-nao img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 12px 10px #0009);pointer-events:none}
+.nh-nao.bob img{animation:nh-bob 2.6s ease-in-out infinite}
+.nh-nao.walk img{animation:nh-walk .34s ease-in-out infinite}
+@keyframes nh-bob{50%{transform:translateY(-5px)}}
+@keyframes nh-walk{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+.nh-say{position:absolute;z-index:1;bottom:calc(var(--mh,160px) * .92);left:50%;transform:translateX(-50%);width:max-content;max-width:min(320px,84vw);padding:8px 14px;border:1px solid var(--g);border-radius:12px;background:#120c07f0;font-size:13px;text-align:center;transition:opacity .4s}
+.nh-say.off{opacity:0}
+/* 轉動鈕放在金台兩側，避開右下角的「問小鬧」 */
+.nh-turn{position:absolute;z-index:3;bottom:18px;width:44px;padding:0;border-radius:50%}
+.nh-prev{left:max(8px,calc(50% - var(--mh,160px) * .8 - 54px))}
+.nh-next{right:max(8px,calc(50% - var(--mh,160px) * .8 - 54px))}
+
+/* 節目卡 */
+.nh-dialog{width:min(760px,94vw);max-height:min(640px,92dvh);padding:0;border:1px solid #d6ac6299;border-radius:12px;background:radial-gradient(80% 60% at 20% 0,#33220e,#0f0a06 70%);color:var(--c);overflow:auto;box-shadow:0 30px 80px #000e}
+.nh-dialog::backdrop{background:#050302d9;backdrop-filter:blur(5px)}
+.nh-dialog[open]{animation:nh-pop .4s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes nh-pop{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.nh-show{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding:24px 24px 16px}
+.nh-art{width:100%;height:auto;aspect-ratio:1;border-radius:10px;border:1px solid var(--l)}
+.nh-art.w{border:4px solid var(--g);box-shadow:0 0 40px #e8c27a55}
+.nh-dialog h3{font-family:var(--serif);font-size:26px;line-height:1.35;margin:0 44px 0 0;color:var(--c)}
+.nh-host{color:var(--m);margin:4px 0 0}
+.nh-awards{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nh-awards li{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border:1px solid var(--l);border-radius:6px;font-size:14px}
+.nh-awards li.w{background:linear-gradient(115deg,#e9cd8f,#b48136);border-color:#e9cd8f;color:#1d1308;font-weight:800}
+.nh-awards em{font-style:normal;font-size:12px;opacity:.85;white-space:nowrap;align-self:center}
+.nh-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.nh-note{font-size:12px;color:var(--m);margin:8px 0 0}
+.nh-dialog textarea{width:100%;margin-top:10px;min-height:96px;border-radius:6px;border:1px solid var(--l);background:#0006;color:inherit;font:13px/1.6 inherit;padding:8px}
+.nh-x{position:absolute;right:12px;top:12px;z-index:1;width:44px;padding:0;border-radius:50%}
+.nh-foot{position:sticky;bottom:0;background:#0f0a06f5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 14px;border-top:1px solid var(--l)}
+.nh-cheer{width:62px;height:52px;object-fit:contain}
+
+@media(max-width:700px){
+  .nh-head p{display:none}
+  .nh-turn{bottom:84px}
+  .nh-bar{padding:10px}
+  .nh-award{max-width:40vw;font-size:13px}
+  .nh-mode{padding:0 14px}
+  .nh-show{grid-template-columns:1fr;gap:12px;padding:16px 16px 12px}
+  .nh-art{max-width:148px;justify-self:center}
+  .nh-show>div{display:flex;flex-direction:column}
+  .nh-awards,.nh-note,.nh-dialog textarea{order:1}
+  .nh-acts{justify-content:center;margin-top:12px}.nh-awards{margin-top:12px}
+  .nh-dialog h3{font-size:22px;margin:0;text-align:center}.nh-host{text-align:center}
+  .nh-wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+  .nh-name{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.nh *,.nh *::before,.nh *::after{animation:none!important;transition:none!important}}

@@ -42,6 +42,14 @@ def validate():
         for a in e['awards']:
             assert a['show'] in SHOWS, f"{e['year']}「{a['award']}」找不到節目 {a['show']}，請先加到 data/shows.json"
             assert a['category'] in ('regular', 'special'), f"{e['year']} 獎項類別只能是 regular / special"
+        if e.get('nominees'):
+            slugs = [x['slug'] for x in load(e['nominees'])['shows']]
+            assert len(slugs) == len(set(slugs)), f"{e['year']} 入圍名單 slug 重複"
+            for slug in slugs:
+                assert re.fullmatch(r'[a-z0-9-]+', slug), f'入圍節目 slug 只能用小寫英數與 -：{slug}'
+                assert (ROOT / f"assets/img/nominees/{e['year']}/{slug}.webp").exists(), f"{e['year']} 缺入圍封面：{slug}.webp"
+            lost = [a['show'] for a in e['awards'] if a['show'] not in slugs]
+            assert not lost, f"{e['year']} 得獎節目不在入圍名單：{lost}"
     for kind in ('press', 'articles'):
         for x in EDITORIAL[kind]:
             assert re.fullmatch(r'[a-z0-9-]+', x['id']), x['id']
@@ -167,6 +175,7 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
     if UPCOMING:
         helper_links += f'<a href="{r}{UPCOMING["year"]}/">關注第{zh(UPCOMING["number"])}屆</a>'
     stamps = ''.join(f'<li data-stamp="{k}">{t}</li>' for k, t in (('ring', '初次鐘響'), ('explore', '聲音探索者'), ('witness', '榮耀見證者')))
+    hall = 'id="nominees"' in body
     robots = '<meta name="robots" content="noindex,nofollow">' if SITE['noindex'] else ''
     schemas = schema if isinstance(schema, list) else [schema] if schema else []
     footer_columns = (
@@ -197,6 +206,7 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         f'<link rel="stylesheet" href="{FONTS}" media="print" onload="this.media=\'all\'">',
         f'<link rel="stylesheet" href="{r}assets/site.css">',
         f'<link rel="stylesheet" href="{r}assets/v4.css">',
+        f'<link rel="stylesheet" href="{r}assets/hall.css">' if hall else '',
         # 首頁的聲音引力：先掛上版面與開場類別，避免文字閃一下；程式沒載入時 6 秒後自動復原
         *([f'<link rel="stylesheet" href="{r}assets/gravity.css">',
            "<script>(function(d){d.classList.add('na-gravity');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)d.classList.add('na-intro');"
@@ -220,7 +230,8 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         '<button type="button" id="reset-local">清除收藏章與收藏</button></div></div>'
         '<button aria-controls="helper-panel" aria-expanded="false" class="helper-toggle" id="helper-toggle"><span>問小鬧</span></button></aside>\n'
         f'<script src="{r}assets/site.js" defer></script><script src="{r}assets/v4.js" defer></script>'
-        + (f'<script src="{r}assets/gravity.js" defer></script>' if path == '' else '') + '\n</body></html>\n')
+        + (f'<script src="{r}assets/gravity.js" defer></script>' if path == '' else '')
+        + (f'<script src="{r}assets/hall.js" defer></script>' if hall else '') + '\n</body></html>\n')
     if listed:
         SITEMAP.append(path)
 
@@ -407,6 +418,51 @@ def partners(e, r):
             + groups + '</div></section>')
 
 
+def nominee_hall(e, r):
+    """入圍展廳。名單在 e['nominees'] 指到的檔案；得獎獎項以該屆 awards 為準，不重複登記。
+    沒有 JavaScript 時就是一面格狀封面牆。"""
+    data = load(e['nominees'])
+    wins = {}
+    for a in e['awards']:
+        wins.setdefault(a['show'], []).append(a['award'])
+    folder = f'assets/img/nominees/{e["year"]}/'
+    items = ''
+    for x in data['shows']:
+        won = wins.get(x['slug'], [])
+        apple = SHOWS.get(x['slug'], {}).get('apple_id', '')
+        meta = '得獎' if won else f'入圍 {len(x["nom"])} 項'
+        items += (f'<li class="{"win" if won else ""}" data-slug="{x["slug"]}" data-host="{h(x["host"])}" data-apple="{apple}" '
+                  f'data-nom="{h("|".join(x["nom"]))}" data-win="{h("|".join(won))}">'
+                  f'<button type="button" class="nh-card"><img src="{r}{folder}{x["slug"]}.webp" alt="" width="360" height="360" loading="lazy" decoding="async">'
+                  f'<span class="nh-name">{h(x["name"])}</span><span class="nh-meta">{meta}</span></button></li>')
+    names = dict.fromkeys([a for x in data['shows'] for a in x['nom']] + [a['award'] for a in e['awards']])
+    options = ''.join(f'<option>{h(a)}</option>' for a in names)
+    total, winners = len(data['shows']), sum(x['slug'] in wins for x in data['shows'])
+    seg = ''.join(f'<button type="button" class="nh-btn" data-nh="{k}" aria-pressed="{str(k == "all").lower()}">{t} {n}</button>'
+                  for k, t, n in (('all', '全部', total), ('win', '得獎', winners), ('nom', '入圍', total - winners)))
+    return (f'<section class="nh" id="nominees" aria-labelledby="nh-title" data-edition="第{zh(e["number"])}屆鬧鐘獎" data-nao="{r}assets/img/gravity/">'
+            '<div class="nh-room">'
+            f'<div class="nh-bar"><div class="nh-head"><h2 id="nh-title">入圍展廳</h2><p>{h(data["intro"])}</p></div><select class="nh-award" aria-label="依獎項看入圍節目"><option value="">全部獎項</option>{options}</select>'
+            '<button type="button" class="nh-btn nh-mode" aria-pressed="false">清單</button></div>'
+            '<div class="nh-filter"><input type="search" class="nh-q" placeholder="搜尋節目或主持人" aria-label="搜尋入圍節目或主持人">'
+            f'<div class="nh-seg">{seg}</div></div>'
+            f'<div class="nh-stage" role="group" aria-label="弧形展牆，左右拖曳或用方向鍵轉動"><ul class="nh-wall">{items}</ul></div>'
+            '<p class="nh-empty" hidden>找不到符合的節目，換個關鍵字試試。</p>'
+            '<div class="nh-guide"><div class="nh-podium"></div><div class="nh-say off" role="status"></div>'
+            '<button type="button" class="nh-nao" aria-label="請小鬧幫我挑一個節目"><img alt="" width="400" height="360"></button></div>'
+            '<button type="button" class="nh-btn nh-turn nh-prev" aria-label="展牆向左轉">←</button>'
+            '<button type="button" class="nh-btn nh-turn nh-next" aria-label="展牆向右轉">→</button>'
+            '</div>'
+            '<dialog class="nh-dialog" aria-label="節目資訊"><button type="button" class="nh-btn nh-x" aria-label="關閉">✕</button>'
+            '<div class="nh-show"><img class="nh-art" alt="" width="360" height="360"><div><h3></h3><p class="nh-host"></p><ul class="nh-awards"></ul>'
+            '<div class="nh-acts"><a class="nh-btn nh-gold nh-listen" target="_blank" rel="noopener">收聽節目</a>'
+            '<button type="button" class="nh-btn nh-copy">複製分享文字</button></div>'
+            '<p class="nh-note"></p><textarea aria-label="分享文字" readonly hidden></textarea></div></div>'
+            '<div class="nh-foot"><button type="button" class="nh-btn nh-back">上一個</button><img class="nh-cheer" alt="" width="62" height="52">'
+            '<button type="button" class="nh-btn nh-fwd">下一個</button></div></dialog>'
+            '</section>')
+
+
 def gathering(e, r):
     g = e['gathering']
 
@@ -438,7 +494,7 @@ def edition_page(e):
             + '</div></section>']
     if e.get('gathering'):
         steps = (('石垣島相聚', '#gathering'), ('知識沙龍', '../events/'), ('星光大道與頒獎', '#moments'),
-                 ('得獎節目', '#winners'), ('創作者', '../creators/'), ('評選機制', '#method'))
+                 *((('入圍展廳', '#nominees'),) if e.get('nominees') else ()), ('得獎節目', '#winners'), ('創作者', '../creators/'), ('評選機制', '#method'))
         body.append('<nav class="story-rail" aria-label="本屆回顧路線"><ol class="wrap">'
                     + ''.join(f'<li><a href="{u}">{t}</a></li>' for t, u in steps) + '</ol></nav>')
     if e.get('intro'):
@@ -446,6 +502,8 @@ def edition_page(e):
     body.append(partners(e, r))
     schema = None
     image = e.get('kv', e.get('photo', {})).get('image')
+    if e.get('nominees'):
+        body.append(nominee_hall(e, r))
     if e['awards']:
         body.append('<section class="section awards" id="winners"><div class="wrap">'
                     + heading('HALL OF FAME', f'{e["year"]} 得獎名單', summary_line(e))
