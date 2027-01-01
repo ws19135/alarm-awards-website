@@ -11,6 +11,7 @@
 | 屆次故事與合影 | 該屆資料檔的 `intro`、`photo`（圖放 `assets/img/`，照 2025 的格式） |
 | 新的得獎節目 | `data/shows.json`（`slug` 就是網址，公開後不要改；`cover` 可指定得獎當時的封面） |
 | 合作夥伴與 logo | 該屆 `data/editions/<年>.json` 的 `sponsors`、`co_organizers`，圖放 `assets/img/partners/` |
+| 入圍展廳（節目、主持人、入圍獎項） | `data/nominees/<年>.json`，封面放 `assets/img/nominees/<年>/<slug>.webp`；該屆資料檔用 `nominees` 指過去。得獎標記讀該屆 `awards` |
 | 新聞、文章 | `data/editorial.json` |
 | 某一屆的評選機制 | `content/<年份>/method.html` |
 | 網域、搜尋收錄、常見問題 | `data/site.json` |

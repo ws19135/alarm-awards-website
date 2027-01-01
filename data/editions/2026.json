@@ -102,6 +102,7 @@
     ]
   ],
   "moments_note": "典禮照片整理中，確認後放上。",
+  "nominees": "data/nominees/2026.json",
   "method": "content/2026/method.html",
   "awards": [
     {
