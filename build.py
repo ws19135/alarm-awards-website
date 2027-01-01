@@ -50,6 +50,13 @@ def validate():
                 assert (ROOT / f"assets/img/nominees/{e['year']}/{slug}.webp").exists(), f"{e['year']} 缺入圍封面：{slug}.webp"
             lost = [a['show'] for a in e['awards'] if a['show'] not in slugs]
             assert not lost, f"{e['year']} 得獎節目不在入圍名單：{lost}"
+        if e.get('voices'):
+            assert e.get('nominees'), f"{e['year']} 迴響牆的節目名稱與封面取自入圍名單，請先設定 nominees"
+            for x in load(e['voices'])['items']:
+                assert x['show'] in slugs, f"{e['year']} 迴響牆找不到入圍節目：{x['show']}"
+                assert x['kind'] in ('episode', 'article'), f"{e['year']} 迴響牆 kind 只能是 episode / article"
+                assert x['url'].startswith('https://'), f"{e['year']} 迴響牆連結需為 https：{x['url']}"
+                assert not x['date'] or re.fullmatch(r'\d{4}-\d{2}-\d{2}', x['date']), f"{e['year']} 迴響牆日期格式：{x['date']}"
     for kind in ('press', 'articles'):
         for x in EDITORIAL[kind]:
             assert re.fullmatch(r'[a-z0-9-]+', x['id']), x['id']
@@ -176,6 +183,7 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         helper_links += f'<a href="{r}{UPCOMING["year"]}/">關注第{zh(UPCOMING["number"])}屆</a>'
     stamps = ''.join(f'<li data-stamp="{k}">{t}</li>' for k, t in (('ring', '初次鐘響'), ('explore', '聲音探索者'), ('witness', '榮耀見證者')))
     hall = 'id="nominees"' in body
+    voices = 'id="voices"' in body
     robots = '<meta name="robots" content="noindex,nofollow">' if SITE['noindex'] else ''
     schemas = schema if isinstance(schema, list) else [schema] if schema else []
     footer_columns = (
@@ -207,6 +215,7 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         f'<link rel="stylesheet" href="{r}assets/site.css">',
         f'<link rel="stylesheet" href="{r}assets/v4.css">',
         f'<link rel="stylesheet" href="{r}assets/hall.css">' if hall else '',
+        f'<link rel="stylesheet" href="{r}assets/voices.css">' if voices else '',
         # 首頁的聲音引力：先掛上版面與開場類別，避免文字閃一下；程式沒載入時 6 秒後自動復原
         *([f'<link rel="stylesheet" href="{r}assets/gravity.css">',
            "<script>(function(d){d.classList.add('na-gravity');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)d.classList.add('na-intro');"
@@ -463,6 +472,24 @@ def nominee_hall(e, r):
             '</section>')
 
 
+def voices_wall(e, r):
+    """聲音迴響牆：節目公開單集與文章，只放標題和連結。節目名稱與封面沿用入圍名單。"""
+    data = load(e['voices'])
+    names = {x['slug']: x['name'] for x in load(e['nominees'])['shows']}
+    cards = ''
+    for x in data['items']:
+        date = f'<time datetime="{x["date"]}">{x["date"][5:7]}/{x["date"][8:]}</time>' if x['date'] else ''
+        go = '前往收聽' if x['kind'] == 'episode' else '閱讀全文'
+        inner = (f'<img src="{r}assets/img/nominees/{e["year"]}/{x["show"]}.webp" alt="" width="96" height="96" loading="lazy" decoding="async">'
+                 f'<span class="vc-body"><span class="vc-meta"><b>{h(names[x["show"]])}</b>{date}</span>'
+                 f'<span class="vc-title">{h(x["title"])}</span>'
+                 f'<span class="vc-go">{go} ↗<span class="sr-only">（另開新視窗）</span></span></span>')
+        cards += f'<li>{external(x["url"], inner, "vc")}</li>'
+    return ('<section class="section voices" id="voices" aria-labelledby="v-title"><div class="wrap">'
+            f'<div class="v-head"><h2 id="v-title">聲音迴響牆</h2><p>{h(data["intro"])}</p></div>'
+            f'<ul class="v-grid">{cards}</ul></div></section>')
+
+
 def gathering(e, r):
     g = e['gathering']
 
@@ -521,6 +548,8 @@ def edition_page(e):
     if press:
         body.append('<section class="section awards" id="news"><div class="wrap">' + heading('NEWSROOM', f'第{n}屆新聞')
                     + f'<div class="news-grid editorial-grid">{"".join(press_card(x, r) for x in press)}{media_groups({e["year"]})}</div></div></section>')
+    if e.get('voices'):
+        body.append(voices_wall(e, r))
     if e['status'] == 'upcoming':
         body.append(next_section(r, e) + faq())
     if e.get('date'):
