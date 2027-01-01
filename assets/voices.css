@@ -1,0 +1,16 @@
+/* 聲音迴響牆（年度頁最下方） */
+.voices{background:#f1e8d8;color:#20170d}
+.v-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.5vw,52px);margin:0 0 6px}
+.v-head p{color:#5d4a34;margin:0 0 24px}
+.v-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vc{display:flex;gap:16px;align-items:flex-start;height:100%;padding:16px;background:#fffdf7;border:1px solid #d8cbb5;border-radius:12px;color:#20170d;text-decoration:none;transition:border-color .2s,transform .2s}
+.vc:hover{border-color:#805322;transform:translateY(-2px)}
+.vc:focus-visible{outline:3px solid #805322;outline-offset:2px}
+.vc img{width:96px;height:96px;flex:none;border-radius:8px;object-fit:cover}
+.vc-body{display:flex;flex-direction:column;gap:8px;min-width:0;align-self:stretch}
+.vc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:#5d4a34}
+.vc-title{font-family:var(--serif);font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+.vc-go{margin-top:auto;font-size:13px;font-weight:700;color:#805322}
+@media(max-width:800px){.v-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.vc{gap:12px;padding:12px}.vc img{width:64px;height:64px}.vc-title{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.vc{transition:none}.vc:hover{transform:none}}

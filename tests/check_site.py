@@ -42,6 +42,14 @@ for year, e in editions.items():
         check(f'{year} 入圍展廳收錄所有節目', hall.count('<button type="button" class="nh-card">') == len(names)
               and all(f'<span class="nh-name">{n}</span>' in hall for n in names), f'{len(names)} 個')
         check(f'{year} 入圍展廳排在得獎名單上面', 0 <= page.find('id="nominees"') < page.find('id="winners"'))
+for year, e in editions.items():
+    if e.get('voices'):
+        items = load(e['voices'])['items']
+        page = pages[f'{year}/index.html']
+        wall = page.split('id="voices"', 1)[-1].split('</section>', 1)[0]
+        check(f'{year} 聲音迴響牆收錄所有連結', wall.count('class="vc"') == len(items)
+              and all(html.escape(x['url']) in wall for x in items), f'{len(items)} 則')
+        check(f'{year} 聲音迴響牆排在得獎名單下面', 0 <= page.find('id="winners"') < page.find('id="voices"'))
 check('每個得獎節目都有獨立頁', all(f'winners/{s["slug"]}/index.html' in pages for s in shows
                                if any(a['show'] == s['slug'] for e in editions.values() for a in e['awards'])))
 news = text('news/index.html')
