@@ -210,7 +210,12 @@ def page(path, title, description, body, image=None, schema=None, listed=True, g
         # 首頁的聲音引力：先掛上版面與開場類別，避免文字閃一下；程式沒載入時 6 秒後自動復原
         *([f'<link rel="stylesheet" href="{r}assets/gravity.css">',
            "<script>(function(d){d.classList.add('na-gravity');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)d.classList.add('na-intro');"
-           "window.naIntroGuard=setTimeout(function(){d.classList.remove('na-intro','na-gravity')},6000)})(document.documentElement)</script>"]
+           # 3D 開場故事：要動態、非省流量、有顯示卡才用；判斷成功就先抓程式
+           "try{var c=navigator.connection;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData)&&(navigator.hardwareConcurrency||8)>2"
+           "){var g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}),i=g&&g.getExtension('WEBGL_debug_renderer_info');"
+           "if(g&&!/swiftshader|llvmpipe|software|basic render/i.test(i?g.getParameter(i.UNMASKED_RENDERER_WEBGL):'')){d.classList.add('na-story');d.classList.remove('na-intro');"
+           "['assets/story.js','assets/vendor/three.js'].forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l)})}}}catch(e){}"
+           "window.naIntroGuard=setTimeout(function(){d.classList.remove('na-intro','na-gravity','na-story')},6000)})(document.documentElement)</script>"]
           if path == '' else []),
         *[jsonld(x) for x in schemas],
     ]

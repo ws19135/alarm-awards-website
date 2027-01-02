@@ -164,16 +164,21 @@ def home():
     e, up = b.LATEST, b.UPCOMING
     n = b.zh(e['number'])
     kv = e['kv']
+    nominees = len(json.loads((b.ROOT / e['nominees']).read_text(encoding='utf-8'))['shows'])
 
     opening = (
-        '<section class="v4-opening"><div class="v4-kv" id="kv">'
+        f'<section class="v4-opening"><div class="v4-kv" id="kv" data-nominees="{nominees}">'
         + b.picture(kv['image'], r, kv['alt'], 1600, 900, priority=True)
         + '<img class="kv-plate" src="assets/img/gravity/kv-2026-plate.webp" srcset="assets/img/gravity/kv-2026-plate-800.webp 800w, assets/img/gravity/kv-2026-plate.webp 1600w" sizes="100vw" alt="" width="1600" height="900" decoding="async">'
         + '<button type="button" class="kv-strike" id="kv-strike"><span>敲一下金鈸</span></button>'
         '<div class="kv-guide" id="kv-guide" hidden><img src="assets/img/mascot.webp" alt="" width="96" height="96">'
         '<div><p id="kv-line" aria-live="polite">叮！你把我叫醒了。想聽點什麼？</p>'
         '<a href="discover/">幫我挑一個節目</a><a href="winners/">看得獎名單</a></div></div></div>'
-        '<div class="wrap v4-title"><h1>好聲音，<br>值得被聽見。</h1><div><p class="v4-claim">讓好聲音被聽見，讓創作者被看見。</p>'
+        '<div class="wrap v4-title"><h1>好聲音，<br>值得被聽見。</h1>'
+        # 3D 開場前兩幕的旁白，只在故事播放時顯示
+        '<p class="story-line" data-s="1" aria-hidden="true">夜深了，有人<br>對著麥克風開口。</p>'
+        '<p class="story-line" data-s="2" aria-hidden="true">一個人聽見，<br>又一個人聽見。</p>'
+        '<div><p class="v4-claim">讓好聲音被聽見，讓創作者被看見。</p>'
         f'<p>{h(e["hero_lead"])}</p><div class="actions"><a class="btn primary" href="#hall">探索第{n}屆得獎節目</a>'
         + (f'<a class="btn outline" href="{up["year"]}/">第{b.zh(up["number"])}屆最新消息</a>' if up else '')
         + '</div></div></div></section>')

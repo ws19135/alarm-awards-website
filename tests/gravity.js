@@ -1,15 +1,16 @@
-// 首頁「聲音引力」測試：開場、金線、星環、各尺寸不壓文字、降級情境。
+// 首頁「聲音引力」測試（原本的 2D 開場；3D 開場故事另見 tests/story.js）：開場、金線、星環、各尺寸不壓文字、降級情境。
 //   python3 build.py && (cd _site && python3 -m http.server 8765)
 //   node tests/gravity.js
 const { chromium } = require('playwright');
 
 const URL='http://127.0.0.1:8765/';
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
+const NO_STORY=()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}};  // 不支援 3D 故事的裝置
 let pass=0, fail=0;
 const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?' '+x:''}`)};
 (async()=>{
   const b=await chromium.launch({args:GL});
-  const open=async(opt={},url=URL)=>{const c=await b.newContext({viewport:{width:1280,height:800},...opt}); const p=await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(url,{waitUntil:'load'}); return p;};
+  const open=async(opt={},url=URL)=>{const c=await b.newContext({viewport:{width:1280,height:800},...opt}); if(opt.javaScriptEnabled!==false) await c.addInitScript(NO_STORY); const p=await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(url,{waitUntil:'load'}); return p;};
   const done=(p)=>p.context().close();
   const to=async(p,sel,off=90)=>{await p.evaluate(([s,o])=>scrollTo({top:document.querySelector(s).getBoundingClientRect().top+scrollY-o,behavior:'instant'}),[sel,off]); await p.waitForTimeout(1500);};
 
