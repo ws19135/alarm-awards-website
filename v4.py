@@ -65,25 +65,43 @@ def cover_tile(slug, r, caption):
             f'width="600" height="600" loading="lazy" decoding="async"><strong>{h(show["name"])}</strong><span>{h(caption)}</span></a></li>')
 
 
+def ceremony_gallery(e, r):
+    """典禮與沙龍的活動圖，放在年度時光機的該屆裡。"""
+    h, g = b.h, e['gathering']
+
+    def shot(path, alt, caption, width, height, cls):
+        return (f'<figure class="{cls}"><a href="{b.web(path)}" data-lightbox="{h(caption)}">{b.picture(path, r, alt, width, height, sizes="(max-width:900px) 50vw, 25vw")}</a>'
+                f'<figcaption>{h(caption)}</figcaption></figure>')
+
+    return ('<div class="journey-gallery" id="ceremony"><h3>回到石垣島典禮現場</h3>'
+            f'<p>{h(g["intro"])}</p><div class="photo-grid">'
+            + shot(g['ceremony']['image'], f'{g["ceremony"]["title"]}海報', g['ceremony']['title'], g['ceremony']['width'], g['ceremony']['height'], 'p-poster')
+            + ''.join(shot(x['image'], f'{x["title"]} 活動圖', f'知識沙龍・{x["title"]}', x['width'], x['height'], 'p-salon') for x in g['salons'])
+            + '</div></div>')
+
+
 def journey_panel(e, r):
     h = b.h
     n = b.zh(e['number'])
-    if e.get('kv'):
-        image = b.picture(e['kv']['image'], r, e['kv']['alt'], 1600, 900, sizes='(max-width:900px) 100vw, 55vw')
-    elif e.get('photo'):
+    gallery = ceremony_gallery(e, r) if e.get('gathering') else ''
+    image = ''
+    if e.get('photo'):
         p = e['photo']
         image = b.picture(p['image'], r, p['alt'], p['width'], p['height'])
-    else:
+    elif not gallery:
         image = b.picture('assets/img/next-stage.jpg', r, '下一屆的舞台意象', 1300, 732, sizes='(max-width:900px) 100vw, 55vw')
     text = e['description']
     if e.get('intro'):
         text = ''.join(e['intro'][0])
     stats = ''.join(f'<div><dt>{h(t)}</dt><dd>{h(v)}</dd></div>' for v, t in e['stats'])
+    stats = f'<dl class="journey-stats">{stats}</dl>' if stats else ''
     cta = f'看第{n}屆完整回顧' if e['status'] == 'completed' else f'看第{n}屆籌備消息'
-    return (f'<div class="journey-panel" id="journey-{e["year"]}" data-year="{e["year"]}">'
-            f'<div class="journey-art">{image}</div><div class="journey-copy"><p class="journey-year">{e["year"]}<span>{h(e["status_label"])}</span></p>'
-            f'<h3>{h(e["title"])}</h3><p>{h(text)}</p>' + (f'<dl class="journey-stats">{stats}</dl>' if stats else '')
-            + f'<a class="btn primary" href="{r}{e["year"]}/">{cta}</a></div></div>')
+    link = f'<a class="btn primary" href="{r}{e["year"]}/">{cta}</a>'
+    copy = (f'<div class="journey-copy"><p class="journey-year">{e["year"]}<span>{h(e["status_label"])}</span></p>'
+            f'<h3>{h(e["title"])}</h3><p>{h(text)}</p>')
+    # 有典禮活動圖的屆次不再重複放主視覺
+    inside = (copy + link + '</div>' + stats + gallery) if gallery else (f'<div class="journey-art">{image}</div>' + copy + stats + link + '</div>')
+    return f'<div class="journey-panel{" with-gallery" if gallery else ""}" id="journey-{e["year"]}" data-year="{e["year"]}">{inside}</div>'
 
 
 def ring_order():
@@ -114,14 +132,15 @@ def gravity_data(r):
     """動畫要用的圖片與節目資料放在隱藏區塊；圖片 loading=lazy，程式用到才下載。"""
     h = b.h
     order = ring_order()
-    names = ['cymbal-face', 'kv-2026-chars'] + [f'nao-{p}' for p in ('announce', 'celebrate', 'forward', 'guide', 'thanks', 'think', 'turn-1')]
+    names = ['cymbal-face', 'kv-2026-chars'] + ['nao-forward', 'nao-turn-1']
     images = ''.join(
         f'<img data-img="{n.replace("cymbal-face", "cymbal").replace("kv-2026-chars", "chars")}" src="assets/img/gravity/{n}.webp" alt="" loading="lazy">' for n in names)
     shows = ''
     for slug in dict.fromkeys(s for slugs in order.values() for s in slugs):
         show = b.SHOWS[slug]
         history = [[e['year'], a['award'], a['winner']] for e in b.EDITIONS for a in e.get('awards', []) if a['show'] == slug]
-        cover = b.cover_path(show)
+        small = f'assets/img/nominees/{b.LATEST["year"]}/{slug}.webp'   # 星環只顯示 150px，用小圖
+        cover = small if (b.ROOT / small).exists() else b.cover_path(show)
         shows += (
             f'<div data-show="{slug}" data-name="{h(show["name"])}" data-intro="{h(DISCOVERY["shows"][slug]["reason"])}" '
             f'data-history="{h(json.dumps(history, ensure_ascii=False))}">'
@@ -164,16 +183,21 @@ def home():
     e, up = b.LATEST, b.UPCOMING
     n = b.zh(e['number'])
     kv = e['kv']
+    nominees = len(json.loads((b.ROOT / e['nominees']).read_text(encoding='utf-8'))['shows'])
 
     opening = (
-        '<section class="v4-opening"><div class="v4-kv" id="kv">'
+        f'<section class="v4-opening"><div class="v4-kv" id="kv" data-nominees="{nominees}">'
         + b.picture(kv['image'], r, kv['alt'], 1600, 900, priority=True)
         + '<img class="kv-plate" src="assets/img/gravity/kv-2026-plate.webp" srcset="assets/img/gravity/kv-2026-plate-800.webp 800w, assets/img/gravity/kv-2026-plate.webp 1600w" sizes="100vw" alt="" width="1600" height="900" decoding="async">'
         + '<button type="button" class="kv-strike" id="kv-strike"><span>敲一下金鈸</span></button>'
         '<div class="kv-guide" id="kv-guide" hidden><img src="assets/img/mascot.webp" alt="" width="96" height="96">'
         '<div><p id="kv-line" aria-live="polite">叮！你把我叫醒了。想聽點什麼？</p>'
         '<a href="discover/">幫我挑一個節目</a><a href="winners/">看得獎名單</a></div></div></div>'
-        '<div class="wrap v4-title"><h1>好聲音，<br>值得被聽見。</h1><div><p class="v4-claim">讓好聲音被聽見，讓創作者被看見。</p>'
+        '<div class="wrap v4-title"><h1>好聲音，<br>值得被聽見。</h1>'
+        # 3D 開場前兩幕的旁白，只在故事播放時顯示
+        '<p class="story-line" data-s="1" aria-hidden="true">夜深了，有人<br>對著麥克風開口。</p>'
+        '<p class="story-line" data-s="2" aria-hidden="true">一個人聽見，<br>又一個人聽見。</p>'
+        '<div><p class="v4-claim">讓好聲音被聽見，讓創作者被看見。</p>'
         f'<p>{h(e["hero_lead"])}</p><div class="actions"><a class="btn primary" href="#hall">探索第{n}屆得獎節目</a>'
         + (f'<a class="btn outline" href="{up["year"]}/">第{b.zh(up["number"])}屆最新消息</a>' if up else '')
         + '</div></div></div></section>')
@@ -209,21 +233,9 @@ def home():
 
     chips = ''.join(f'<li><a href="discover/#{s["id"]}">{h(s["label"])}</a></li>' for s in DISCOVERY['scenarios'])
     discovery = (
-        '<section class="v4-discovery" id="discovery"><div class="wrap"><img src="assets/img/mascot.webp" alt="小鬧" width="520" height="520" loading="lazy">'
+        '<section class="v4-discovery" id="discovery"><div class="wrap"><img src="assets/img/mascot-900.webp" alt="小鬧" width="900" height="900" loading="lazy">'
         f'<div><h2><span>今天，想聽</span><span>什麼樣的聲音？</span></h2><p>選一個心情，小鬧從得獎節目裡幫你挑。</p><ul class="mood-list">{chips}</ul>'
         '<p class="v4-sublink"><a href="quiz/">或做 7 題小測驗，看看你的聆聽人格</a></p></div></div></section>')
-
-    def shot(path, alt, caption, width, height, cls):
-        return (f'<figure class="{cls}"><a href="{b.web(path)}" data-lightbox="{h(caption)}">{b.picture(path, r, alt, width, height)}</a>'
-                f'<figcaption>{h(caption)}</figcaption></figure>')
-
-    g = e['gathering']
-    ceremony = (
-        '<section class="v4-ceremony" id="ceremony"><div class="wrap"><div class="v4-head"><h2>回到石垣島典禮現場</h2>'
-        f'<p>{h(g["intro"])}</p></div><div class="photo-grid">'
-        + shot(g['ceremony']['image'], f'{g["ceremony"]["title"]}海報', g['ceremony']['title'], g['ceremony']['width'], g['ceremony']['height'], 'p-poster')
-        + ''.join(shot(x['image'], f'{x["title"]} 活動圖', f'知識沙龍・{x["title"]}', x['width'], x['height'], 'p-salon') for x in g['salons'])
-        + f'</div><p class="v4-more"><a class="btn primary" href="{e["year"]}/">看第{n}屆完整回顧</a></p></div></section>')
 
     names = ''.join(f'<li><a href="creators/{c["creator_id"]}/">{h(c["name"])}</a></li>' for c in CREATORS)
     talks = ''.join(
@@ -236,8 +248,6 @@ def home():
         '<a class="btn outline" href="creators/">認識創作者</a></div><div><h2>知識沙龍</h2>'
         f'<p>典禮之外，創作者坐下來聊睡眠、理財與人生。</p><ol class="talk-list">{talks}</ol>'
         '<a class="btn outline" href="events/">看所有活動</a></div></div></section>')
-
-    listen = listening(e, r, n)
 
     press = b.press_list()
     stories = b.EDITORIAL['articles']
@@ -252,15 +262,18 @@ def home():
         f'<a class="media-lead" href="articles/{lead["id"]}.html">'
         + b.picture('assets/img/next-stage.jpg', r, '舞台燈光意象', 1300, 732, sizes='(max-width:900px) 100vw, 58vw')
         + f'<span>{h(lead["category"])}</span><h3>{h(lead["title"])}</h3><p>{h(lead["summary"])}</p></a>'
-        f'<ul class="media-rows">{listing}</ul></div></div></section>')
+        f'<ul class="media-rows">{listing}</ul></div>')
 
     partner = (
-        '<section class="v4-partners" id="partners"><div class="wrap"><h2>一起讓好聲音走得更遠</h2>'
+        '<div class="home-partners" id="partners"><h3>一起讓好聲音走得更遠</h3>'
         f'<p class="partners-lead">{e["year"]} 第{n}屆合作夥伴</p>{b.logo_groups(e, r)}'
-        '<p class="v4-more"><a class="btn primary" href="partners/">了解合作方式</a></p></div></section>')
+        '<p class="v4-more"><a class="btn primary" href="partners/">了解合作方式</a></p></div>')
 
-    body = (opening + mission + journey + hall + discovery + ceremony + community + listen + media + partner
-            + (b.next_section(r, up) if up else '') + b.faq())
+    # 最後一段：下一屆邀請與常見問題
+    answers = ''.join(f'<details><summary>{h(q)}</summary><p>{h(a)}</p></details>' for q, a in b.SITE['faq'])
+    ask = f'<div class="wrap home-faq" id="faq"><h3>小鬧幫你找答案。</h3><div>{answers}</div></div>'
+    closing = b.next_section(r, up, ask) if up else f'<section class="next">{ask}</section>'
+    body = opening + mission + hall + discovery + journey + community + listening(e, r, n) + media + partner + '</div></section>' + closing
     body += gravity_data(r)
     b.page('', b.SITE['home_title'], b.SITE['description'], body, guide='home',
            schema=[{'@context': 'https://schema.org', '@type': 'WebSite', 'name': f'{b.SITE["name"]} {b.SITE["name_en"]}',

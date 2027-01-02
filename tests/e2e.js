@@ -41,6 +41,7 @@ const paths = ['', 'discover/', 'quiz/', 'winners/', 'winners/hao-voice/', 'crea
   check('時光機：End 到 2027', await p.locator('#journey-2027').isVisible());
   check('首頁以聲音星環呈現 18 個得獎節目', await p.locator('#na-ring li').count() === 18);
 
+  await p.click('#tab-2026');
   await p.locator('.photo-grid [data-lightbox]').first().click();
   check('照片放大開啟', await p.locator('#lightbox[open]').count() === 1);
   await p.keyboard.press('Escape');

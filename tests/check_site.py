@@ -38,10 +38,13 @@ for year, e in editions.items():
     if e.get('nominees'):
         names = [x['name'] for x in load(e['nominees'])['shows']]
         page = text(f'{year}/index.html')
-        hall = page.split('id="nominees"', 1)[-1].split('id="winners"', 1)[0]
+        hall = page.split('id="nominees"', 1)[-1].split('id="gathering"', 1)[0]
         check(f'{year} 入圍展廳收錄所有節目', hall.count('<button type="button" class="nh-card">') == len(names)
               and all(f'<span class="nh-name">{n}</span>' in hall for n in names), f'{len(names)} 個')
-        check(f'{year} 入圍展廳排在得獎名單上面', 0 <= page.find('id="nominees"') < page.find('id="winners"'))
+        order = [page.find(f'id="{k}"') for k in ('winners', 'nominees', 'gathering', 'method', 'news', 'partners')]
+        check(f'{year} 段落順序：得獎、入圍、典禮與沙龍、評選、新聞、夥伴', -1 not in order and order == sorted(order))
+        rail = re.findall(r'<a href="#(\w+)">', page.split('class="story-rail"', 1)[1].split('</nav>', 1)[0])
+        check(f'{year} 頁內導覽和段落同順序', rail == ['winners', 'nominees', 'gathering', 'method', 'news', 'partners'])
 check('每個得獎節目都有獨立頁', all(f'winners/{s["slug"]}/index.html' in pages for s in shows
                                if any(a['show'] == s['slug'] for e in editions.values() for a in e['awards'])))
 news = text('news/index.html')
@@ -55,6 +58,12 @@ check('評審長 5 位與照片', all(f'judges/{j}.jpg' in method or f'judges/{j
 check('知識沙龍 4 場', text('events/index.html').count('知識沙龍</span>') == 4)
 check('第三屆維持籌備中', '籌備中' in text('2027/index.html'))
 check('首頁主標保留', '好聲音，<br>值得被聽見。' in pages['index.html'])
+check('首頁 9 段', len(re.findall(r'<section[\s>]', pages['index.html'])) == 9)
+check('頁尾沒有原型備註', not any('網站概念原型' in t for t in pages.values()))
+sys.path.insert(0, str(ROOT / 'scripts'))
+from fonts import site_chars
+missing = {c for c in site_chars() - set(load('assets/fonts/chars.json')) if ord(c) > 0x2e7f}
+check('標題字型包含全站用字（缺字請跑 scripts/fonts.py）', not missing, ''.join(sorted(missing))[:40])
 check('每頁都有 noindex', all('content="noindex,nofollow"' in t for t in pages.values()), f'{len(pages)} 頁')
 check('每頁只有一個 h1', not [n for n, t in pages.items() if len(re.findall(r'<h1[\s>]', t)) != 1],
       str([n for n, t in pages.items() if len(re.findall(r'<h1[\s>]', t)) != 1][:5]))

@@ -1,15 +1,16 @@
-// 首頁「聲音引力」測試：開場、金線、星環、各尺寸不壓文字、降級情境。
+// 首頁「聲音引力」測試（原本的 2D 開場；3D 開場故事另見 tests/story.js）：開場、金線、星環、各尺寸不壓文字、降級情境。
 //   python3 build.py && (cd _site && python3 -m http.server 8765)
 //   node tests/gravity.js
 const { chromium } = require('playwright');
 
 const URL='http://127.0.0.1:8765/';
 const GL=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
+const NO_STORY=()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:g.call(this,t,...a)}};  // 不支援 3D 故事的裝置
 let pass=0, fail=0;
 const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?' '+x:''}`)};
 (async()=>{
   const b=await chromium.launch({args:GL});
-  const open=async(opt={},url=URL)=>{const c=await b.newContext({viewport:{width:1280,height:800},...opt}); const p=await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(url,{waitUntil:'load'}); return p;};
+  const open=async(opt={},url=URL)=>{const c=await b.newContext({viewport:{width:1280,height:800},...opt}); if(opt.javaScriptEnabled!==false) await c.addInitScript(NO_STORY); const p=await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.goto(url,{waitUntil:'load'}); return p;};
   const done=(p)=>p.context().close();
   const to=async(p,sel,off=90)=>{await p.evaluate(([s,o])=>scrollTo({top:document.querySelector(s).getBoundingClientRect().top+scrollY-o,behavior:'instant'}),[sel,off]); await p.waitForTimeout(1500);};
 
@@ -30,17 +31,18 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   ok(await p.evaluate(()=>!naGravity.intro.on),'開場中往下捲會直接完成，不擋閱讀');
 
   // 捲動可逆
-  await to(p,'.v4-journey'); const a1=await p.evaluate(()=>naGravity.G.shown);
-  await to(p,'.v4-listen'); const a2=await p.evaluate(()=>naGravity.G.shown);
-  await to(p,'.v4-journey'); const a3=await p.evaluate(()=>naGravity.G.shown);
+  await to(p,'.v4-hall'); const a1=await p.evaluate(()=>naGravity.G.shown);
+  await to(p,'.v4-community'); const a2=await p.evaluate(()=>naGravity.G.shown);
+  await to(p,'.v4-hall'); const a3=await p.evaluate(()=>naGravity.G.shown);
   ok(a2>a1&&Math.abs(a3-a1)<5,'金線往下延伸、往上收回',`${Math.round(a1)}→${Math.round(a2)}→${Math.round(a3)}`);
 
   const ink=(y0,y1)=>p.evaluate(([y0,y1])=>{const c=document.querySelector('canvas.na-thread'),d=c.getContext('2d').getImageData(0,Math.round(c.height*y0),c.width,Math.round(c.height*(y1-y0))).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n},[y0,y1]);
-  await to(p,'.v4-ceremony');
-  ok(await ink(0,0.08)===0&&await ink(0.4,0.8)>100,'捲過去的尾端隱去，畫面中段看得到金線');
+  await to(p,'.v4-journey',400); ok(await ink(0.3,0.7)>100,'段落轉場看得到金線');
+  await to(p,'.v4-journey',-330); ok(await ink(0,1)===0,'段落中間沒有金線');
+  ok(await p.evaluate(()=>!document.querySelector('.na-nao')&&document.querySelectorAll('main>section').length===9),'首頁 9 段，沒有漂浮小鬧');
   ok(await p.evaluate(()=>!document.querySelector('#cover-wall')&&!document.body.textContent.includes('本週輪替')),'首頁只保留星環，沒有重複的封面牆');
-  ok(await p.evaluate(()=>{const t=document.querySelector('#ceremony h2').textContent;const i=[...document.querySelectorAll('#ceremony .photo-grid img')].map(x=>x.getAttribute('src'));return t==='回到石垣島典禮現場'&&i.length===5&&i.every(x=>x.includes('img/trip/'))}),'典禮區：新標題、五張第二屆活動圖、沒有第一屆合影');
-  ok(await p.evaluate(()=>document.querySelectorAll('.stage-flow>li').length===5&&document.querySelectorAll('.judge-list>li ul li').length>=15),'評選五階段與五位評審長介紹');
+  ok(await p.evaluate(()=>{const t=document.querySelector('#ceremony h3').textContent;const i=[...document.querySelectorAll('#ceremony .photo-grid img')].map(x=>x.getAttribute('src'));return t==='回到石垣島典禮現場'&&i.length===5&&i.every(x=>x.includes('img/trip/'))}),'典禮區併入年度段落：標題與五張活動圖保留');
+  ok(await p.evaluate(()=>document.querySelectorAll('.stage-flow>li').length===5&&document.querySelectorAll('.judge-list>li img').length===5&&document.querySelectorAll('.judge-list>li ul li').length>=15),'評選五階段說明與五位評審長照片介紹');
   const logo=await p.evaluate(()=>({g:[...document.querySelectorAll('#partners .partner-group')].map(x=>[x.querySelector('h3').textContent,x.querySelectorAll('li').length]),cells:[...new Set([...document.querySelectorAll('#partners .logo-wall li')].map(l=>`${l.offsetWidth}x${l.offsetHeight}`))],cut:[...document.querySelectorAll('#partners img')].every(i=>i.getAttribute('src').endsWith('-t.png'))}));
   ok(JSON.stringify(logo.g)==='[["協辦單位",1],["贊助夥伴",6]]'&&logo.cells.length===1&&logo.cut,'協辦與贊助分開、格子等大、標誌已去背',JSON.stringify(logo));
 
@@ -75,7 +77,7 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   ok(!p.errs.length,'桌機沒有程式錯誤',p.errs.join(' | '));
   await done(p);
 
-  // 金線與小鬧不壓文字
+  // 金線不壓文字、標題斷行
   for (const [w,h] of [[320,700],[390,844],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1000]]) {
     p=await open({viewport:{width:w,height:h}}); await p.waitForTimeout(4200);
     const r=await p.evaluate(()=>{
@@ -86,12 +88,11 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
       const rad=innerWidth<=860?4:9;   // 含交纏的伴絲
       const bad=new Set();
       for(const s of naGravity.G.samples) for(const q of texts) if(s.x+rad>q.l&&s.x-rad<q.r&&s.y+rad>q.t&&s.y-rad<q.b) bad.add(q.s);
-      const nao=new Set();
-      document.querySelectorAll('.na-nao').forEach(d=>{const p=d.offsetParent.getBoundingClientRect(); const l=p.left+d.offsetLeft,t=p.top+scrollY+d.offsetTop; for(const q of texts) if(l+d.offsetWidth-6>q.l&&l+6<q.r&&t+d.offsetHeight-6>q.t&&t+6<q.b) nao.add(q.s)});
+      const nao=[...document.querySelectorAll('h1,h2')].filter(e=>{if(!e.checkVisibility())return false;const g=document.createRange();g.selectNodeContents(e);const rows={};for(const c of g.getClientRects())rows[Math.round(c.top/8)]=(rows[Math.round(c.top/8)]||0)+c.width;const k=Object.keys(rows).map(Number).sort((a,b)=>a-b);return k.length>1&&rows[k[k.length-1]]<parseFloat(getComputedStyle(e).fontSize)*2.1}).map(e=>e.textContent);
       return {bad:[...bad].slice(0,5),nao:[...nao].slice(0,5),over:document.documentElement.scrollWidth-document.documentElement.clientWidth};
     });
     ok(!r.bad.length,`${w}px 金線不穿文字`,r.bad.join('、'));
-    ok(!r.nao.length,`${w}px 小鬧不壓文字`,r.nao.join('、'));
+    ok(!r.nao.length,`${w}px 標題沒有落單的字`,r.nao.join('、'));
     ok(r.over<=0,`${w}px 無橫向超出`,String(r.over));
     ok(!p.errs.length,`${w}px 無程式錯誤`,p.errs.join('|'));
     await done(p);
