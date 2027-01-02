@@ -32,3 +32,12 @@
 
 ## V4.0 — 品牌體驗版
 架構、互動規格、素材缺口與驗收結果見 `docs/`。改完先跑 `python3 build.py && python3 tests/check_site.py`。
+
+## V4.1 — 一件主角，帶著走完故事
+- 首頁開場是 3D 故事（`assets/story.js`＋自帶的 `assets/vendor/three.js`）：小鬧敲鈸 → 第二屆入圍封面浮現 → 封面淡出、主標登場。沒有顯示卡、省流量或減少動態的裝置會退回平面開場。
+- 首頁 8 段；金線只在段落轉場出現，小鬧只在 Banner、聲音探索、頁尾邀請出現。
+- 年度頁順序：得獎名單 → 入圍展廳 → 典禮與沙龍 → 評選 → 新聞 → 夥伴，頁內導覽會亮起目前段落。
+- 典禮亮點：在年度資料加 `moments_photos`（`image`、`alt`、`width`、`height`、`caption`）才會出現。
+- 標題字型只含本站用到的字。內容用了新字時跑 `python3 build.py && python3 scripts/fonts.py`（需要 `pip install fonttools brotli`），`tests/check_site.py` 會提醒缺字。
+- 素材腳本：`scripts/story_assets.py`（開場封面與表情）、`motion-lab/story/render-nao.js`（小鬧姿勢圖）、`motion-lab/story/three-entry.js`（three.js 精簡打包入口）。
+- 測試：`python3 tests/check_site.py`；開本機伺服器後 `node tests/e2e.js`、`node tests/gravity.js`、`node tests/story.js`。

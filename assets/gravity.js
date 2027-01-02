@@ -77,7 +77,7 @@
     return { W, H, s, ox: (W - IW * s) * 0.5, oy: (H - IH * s) * 0.45 };
   }
   function actor(c) {
-    const h = c.H * (mobile() ? 0.44 : 0.47), w = h * (432 / 360);
+    const h = c.H * (mobile() ? 0.44 : 0.47), w = h * (801 / 626);
     return { h, w, x: c.W * (mobile() ? 0.82 : 0.82), y: c.H - 3, r: h * 0.25 };
   }
 
@@ -201,8 +201,8 @@
       }
     }
 
-    const ww = a.h * (432 / 360);
-    const hand = [x - ww / 2 + ww * 0.075, y - a.h * 0.65];
+    const ww = a.h * (801 / 626);
+    const hand = [x - ww / 2 + ww * 0.06, y - a.h * 0.66];
     const rad = (ang * Math.PI) / 180;
     const disc = [hand[0] + Math.cos(rad) * a.r * 0.86, hand[1] + Math.sin(rad) * a.r * 0.86];
     // 敲擊點：手鈸碰到身體鈸面的位置
@@ -336,29 +336,12 @@
      二、金色引導線：一縷細金絲，從主視覺下方淡入，往下捲時尾端隨之隱去
      ===================================================================== */
   const NODES = [
-    // [區塊, 金線走哪一側, 小鬧站哪一側, 小鬧姿勢]
-    ['.v4-opening', 'right'], ['.v4-mission', 'right', 'left', 'guide'], ['.v4-journey', 'left', 'right', 'forward'],
-    ['.v4-hall', 'left', 'left', 'celebrate'], ['.v4-discovery', 'right'], ['.v4-ceremony', 'right', 'left', 'celebrate'],
-    ['.v4-community', 'left', 'right', 'guide'], ['.v4-listen', 'left', 'right', 'think'], ['.v4-media', 'right', 'right', 'announce'],
-    ['.v4-partners', 'right', 'left', 'thanks'], ['.next', 'right', 'right', 'forward'],
+    // [區塊, 金線走哪一側]；只在兩段交界附近顯示，中間留白
+    ['.v4-opening', 'right'], ['.v4-mission', 'right'], ['.v4-hall', 'left'], ['.v4-discovery', 'right'],
+    ['.v4-journey', 'left'], ['.v4-community', 'right'], ['.v4-media', 'left'], ['.next', 'right'],
   ].filter(([s]) => $(s));
-
-  NODES.forEach(([sel, , side, pose]) => {
-    const node = $(sel);
-    node.classList.add('na-node');
-    if (!pose) return;
-    const d = make('div', `na-nao ${side}`);
-    d.setAttribute('aria-hidden', 'true');
-    d.dataset.pose = pose;
-    node.append(d);
-  });
-  const dress = new IntersectionObserver((es) => es.forEach((e) => {
-    const d = e.isIntersecting && e.target.querySelector(':scope>.na-nao');
-    if (d && !d.firstChild) d.append(asset(`nao-${d.dataset.pose}`));
-    if (d) dress.unobserve(e.target);
-  }), { rootMargin: '300px' });
-  $$('.na-node').forEach((n) => dress.observe(n));
-  observers.push(dress);
+  // 轉場留白：不超過該段的上下內距，線才不會碰到內容
+  const gapOf = (node) => clamp((parseFloat(getComputedStyle(node).paddingTop) || 60) * 0.72, 24, 90);
 
   const bez = (p0, p1, p2, p3, t) => {
     const u = 1 - t;
@@ -373,7 +356,7 @@
     const margin = mobile() ? 13 : Math.max(30, wrap.left / 2);
     const amp = mobile() ? 3 : Math.min(24, margin / 3);
     const xOf = (side) => (mobile() || side === 'left' ? margin : W - margin);
-    const pts = [];
+    const pts = [], turns = [];
     const curve = (a, b, c, d, n = 60) => { for (let i = 1; i <= n; i++) pts.push(bez(a, b, c, d, i / n)); };
     const down = (x, y0, y1) => {
       const n = Math.max(10, Math.round((y1 - y0) / 20));
@@ -389,11 +372,12 @@
     if (!overlay) down(start[0], start[1], cur[1]);
 
     NODES.slice(1).forEach(([sel, side]) => {
-      const node = $(sel), t = top(node), h = node.offsetHeight, x = xOf(side);
+      const node = $(sel), t = top(node), h = node.offsetHeight, x = xOf(side), gap = gapOf(node);
       // 換邊只在區塊交界的留白裡發生，線不會橫過內容
-      const entry = [x, t + 90], exit = [x, Math.max(t + 100, t + (sel === '.next' ? h * 0.55 : h - 90))];
+      const entry = [x, t + gap], exit = [x, Math.max(t + gap + 10, t + (sel === '.next' ? h * 0.3 : h - gap))];
       if (entry[0] === cur[0] && entry[1] - cur[1] < 92) { for (let i = 1; i <= 6; i++) pts.push([x, cur[1] + (entry[1] - cur[1]) * i / 6]); }
-      else curve(cur, [cur[0], cur[1] + 92], [entry[0], entry[1] - 92], entry);
+      else curve(cur, [cur[0], cur[1] + gap * 1.05], [entry[0], entry[1] - gap * 1.05], entry);
+      turns.push({ y: t, reach: gap + 20 });
       down(x, entry[1], exit[1]);
       cur = exit;
     });
@@ -416,6 +400,7 @@
       s += len;
     }
     G.samples = out;
+    G.turns = turns;
     G.length = s;
   }
 
@@ -454,12 +439,13 @@
     const wide = mobile() ? 1.5 : 2.2, weave = mobile() ? 3 : 8;
     // 畫面上緣往下淡出：捲過去的尾巴自然消失
     const fadeFrom = sc + h * 0.08, fadeSpan = h * 0.32;
+    const near = (y) => G.turns.reduce((a, o) => Math.max(a, clamp(1 - (Math.abs(y - o.y) - o.reach) / 110)), 0);
     const chunks = [];
     for (let i = 0; i < P.length - 1 && P[i].s <= head; i += 3) {
       const line = P.slice(i, i + 4).filter((p) => p.s <= head);
       const m = line[line.length >> 1];
       if (line.length < 2 || m.y < sc - 30 || m.y > sc + h + 30) continue;
-      const tail = clamp((m.y - fadeFrom) / fadeSpan) * clamp(m.s / 260);
+      const tail = clamp((m.y - fadeFrom) / fadeSpan) * clamp(m.s / 60) * near(m.y);
       if (tail <= 0.01) continue;
       const tip = clamp((head - m.s) / 140);
       chunks.push({ line, m, alpha: tail, width: wide * (0.3 + 0.7 * Math.min(tail, 0.35 + tip * 0.65)) });
@@ -490,7 +476,7 @@
     let lo = 0;
     while (lo < P.length - 1 && P[lo + 1].s <= head) lo++;
     const tip = P[lo];
-    if (tip.y > sc && tip.y < sc + h) {                       // 線頭的一點光
+    if (tip.y > sc && tip.y < sc + h && near(tip.y) > 0.3) {                       // 線頭的一點光
       const x = tip.x, y = tip.y - sc, r = mobile() ? 9 : 14;
       const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
       glow.addColorStop(0, 'rgba(255,238,190,.85)'); glow.addColorStop(0.3, 'rgba(230,190,105,.3)'); glow.addColorStop(1, 'rgba(230,190,105,0)');
@@ -962,9 +948,6 @@ c.rgb=mix(c.rgb,mix(vec3(.45,.34,.17),vec3(1.,.9,.62),edge),b);gl_FragColor=vec4
       paint();
     });
   }
-  const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting)), { rootMargin: '-8% 0px -18% 0px' });
-  $$('.na-node').forEach((n) => seen.observe(n));
-  observers.push(seen);
 
   on(window, 'scroll', () => {
     if (intro.on && scrollY > 40) finishIntro();

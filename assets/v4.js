@@ -211,7 +211,7 @@
   }
 
   async function shareCard(result) {
-    const serif = '"Noto Serif TC","Songti TC",serif';
+    const serif = '"NOW Serif","Noto Serif TC","Songti TC",serif';
     const picture = $('img', result);
     try {
       await Promise.all([document.fonts.load(`900 120px ${serif}`, result.dataset.name), picture.decode()]);
@@ -306,4 +306,45 @@
       watch.observe(el);
     });
   }
+})();
+
+// 手機：往下讀時「問小鬧」先收起，停下來或往上捲再出現
+(() => {
+  const box = document.querySelector('.helper'), panel = document.querySelector('#helper-panel');
+  if (!box) return;
+  let last = scrollY, timer;
+  const show = () => box.classList.remove('tucked');
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - last;
+    if (Math.abs(d) < 4) return;
+    last = y;
+    clearTimeout(timer);
+    if (d > 0 && panel.hidden && innerWidth <= 860) { box.classList.add('tucked'); timer = setTimeout(show, 900); } else show();
+  }, { passive: true });
+  box.addEventListener('focusin', show);
+})();
+
+// 年度頁：捲到哪一段，頁內導覽就亮哪一段
+(() => {
+  const rail = document.querySelector('.story-rail');
+  if (!rail) return;
+  const head = document.querySelector('header');
+  const links = [...rail.querySelectorAll('a')];
+  const parts = links.map((a) => document.querySelector(a.getAttribute('href')));
+  let now = -1, queued = false;
+  const paint = () => {
+    queued = false;
+    document.documentElement.style.setProperty('--head-h', `${head.offsetHeight}px`);
+    const line = head.offsetHeight + rail.offsetHeight + innerHeight * 0.25;
+    let k = -1;
+    parts.forEach((p, i) => { if (p && p.getBoundingClientRect().top <= line) k = i; });
+    if (k === now) return;
+    now = k;
+    links.forEach((a, i) => { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (k >= 0) { const ol = rail.querySelector('ol'); ol.scrollTo({ left: links[k].offsetLeft - ol.clientWidth / 2 + links[k].offsetWidth / 2 }); }
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  paint();
 })();

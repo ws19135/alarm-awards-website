@@ -178,6 +178,9 @@ function build({ scene, camera, renderer, p, count, onAct }) {
   return { seek, resize, strike, update, nao: n.G };
 }
 
+/* ---------- 給 motion-lab/story/render-nao.js 算靜態圖用 ---------- */
+export const parts = async () => { tex = await loadImages(); return { THREE, studio, nao3d, tex }; };
+
 /* ---------- 對外：gravity.js 呼叫 ---------- */
 export async function createStory({ host, count, signal, onAct, onBoom, onEnd, onLost, onNao }) {
   const canvas = document.createElement('canvas');

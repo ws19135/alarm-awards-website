@@ -3,9 +3,8 @@
 
 - kv-2026-plate*.webp：三個字先留白的底圖（字在純黑區，逐列補黑）。
 - cymbal-face.webp：右側金鈸「攤平」成正圓紋理，讓引導線上的 3D 金鈸和主視覺一致。
-- 由 motion-lab/assets 複製小鬧姿勢（原圖為 Owner 提供的角色展示板）。
+- 小鬧姿勢圖 nao-*.webp 由 motion-lab/story/render-nao.js 算出，不在這裡產生。
 """
-import shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -78,6 +77,4 @@ alpha = (np.clip((1.0 - r) * N / 2, 0, 1) * 255)[..., None]
 face = Image.fromarray(np.concatenate([col, alpha], -1).clip(0, 255).astype(np.uint8), 'RGBA')
 face.save(OUT / 'cymbal-face.webp', 'WEBP', quality=88, method=6)
 
-for f in (ROOT / 'motion-lab/assets').glob('nao-*.webp'):
-    shutil.copy(f, OUT / f.name)
 print('完成', sorted(x.name for x in OUT.iterdir()))
