@@ -427,17 +427,6 @@ footer{font-size:14px}
 /* 沒有 3D 的裝置：主視覺讓出高度，標題與按鈕第一眼就看得到 */
 @media(min-width:861px){html:not(.na-story) .v4-kv>img{max-height:max(260px,calc(100svh - 400px))}}
 
-/* 首頁：使命＋評選重點 */
-.mission-method{display:grid;grid-template-columns:1fr 1.1fr;gap:20px clamp(28px,6vw,88px);margin-top:clamp(40px,5vw,72px);padding-top:clamp(28px,3.4vw,44px);border-top:1px solid var(--antique)}
-.mission-method h3{margin:0 0 10px;font-size:clamp(24px,2.6vw,34px);font-weight:900;line-height:1.4}
-.mission-method p{margin:0;color:var(--text-soft)}
-.stage-flow{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 18px;padding:0}
-.stage-flow>li{display:flex;align-items:baseline;gap:8px;position:static;margin:0;padding:0;border:0;background:none!important;border-radius:0}
-.stage-flow>li::before{display:none}
-.stage-flow b{position:static;translate:none;width:auto;height:auto;display:inline;background:none;box-shadow:none;border-radius:0;font:600 28px/1 var(--latin);color:var(--antique)}
-.stage-flow span{font-family:var(--serif);font-weight:900;font-size:16px}
-.mission-method .judge-line{color:var(--bronze)}
-.judge-line b{margin-right:12px;color:var(--antique)}
 
 /* 首頁：年度＋典禮 */
 .journey-panel.with-gallery{grid-template-columns:1.1fr 1fr;align-items:end}
@@ -511,7 +500,7 @@ html:has(.story-rail){scroll-padding-top:calc(var(--head-h,70px) + 58px)}
 .helper.tucked{translate:0 calc(100% + 30px);opacity:0}
 
 @media(max-width:900px){
-  .mission-method,.journey-panel.with-gallery,.home-faq{grid-template-columns:1fr}
+  .journey-panel.with-gallery,.home-faq{grid-template-columns:1fr}
   .journey-gallery .photo-grid{grid-template-columns:1fr 1fr;gap:14px 10px}
   .journey-gallery .p-poster{grid-column:1/-1;max-width:300px;justify-self:start}
 }

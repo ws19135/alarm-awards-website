@@ -338,7 +338,7 @@
   const NODES = [
     // [區塊, 金線走哪一側]；只在兩段交界附近顯示，中間留白
     ['.v4-opening', 'right'], ['.v4-mission', 'right'], ['.v4-hall', 'left'], ['.v4-discovery', 'right'],
-    ['.v4-journey', 'left'], ['.v4-community', 'right'], ['.v4-media', 'left'], ['.next', 'right'],
+    ['.v4-journey', 'left'], ['.v4-community', 'right'], ['.v4-listen', 'left'], ['.v4-media', 'right'], ['.next', 'right'],
   ].filter(([s]) => $(s));
   // 轉場留白：不超過該段的上下內距，線才不會碰到內容
   const gapOf = (node) => clamp((parseFloat(getComputedStyle(node).paddingTop) || 60) * 0.72, 24, 90);

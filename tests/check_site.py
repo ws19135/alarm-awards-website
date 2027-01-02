@@ -58,7 +58,7 @@ check('評審長 5 位與照片', all(f'judges/{j}.jpg' in method or f'judges/{j
 check('知識沙龍 4 場', text('events/index.html').count('知識沙龍</span>') == 4)
 check('第三屆維持籌備中', '籌備中' in text('2027/index.html'))
 check('首頁主標保留', '好聲音，<br>值得被聽見。' in pages['index.html'])
-check('首頁 8 段', len(re.findall(r'<section[\s>]', pages['index.html'])) == 8)
+check('首頁 9 段', len(re.findall(r'<section[\s>]', pages['index.html'])) == 9)
 check('頁尾沒有原型備註', not any('網站概念原型' in t for t in pages.values()))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from fonts import site_chars

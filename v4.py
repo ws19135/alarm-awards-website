@@ -151,18 +151,31 @@ def gravity_data(r):
 
 
 def listening(e, r, n):
-    """首頁只留評選重點；階段名稱與評審直接讀 content/<年>/method.html，兩處永遠一致。"""
+    """五個階段與評審介紹。內容直接讀 content/<年>/method.html，兩處永遠一致。"""
     h = b.h
     source = (b.ROOT / f'content/{e["year"]}/method.html').read_text(encoding='utf-8')
     labels = re.findall(r'<label for="step\d"><span>\d+</span>(.*?)</label>', source)
-    judges = re.findall(r'<img src="\.\./assets/img/judges/\w+\.jpg" alt=".*?"[^>]*><div><small>.*?</small><strong>(.*?)</strong>', source)
-    assert len(labels) == len(judges) == 5, '評選頁的結構改了，首頁解析要跟著改'
-    steps = ''.join(f'<li class="{"final" if i == 5 else ""}"><b>{i}</b><span>{label}</span></li>' for i, label in enumerate(labels, 1))
+    panels = re.findall(r'<article class="step-panel p\d"><h3>.*?</h3><p>(.*?)</p>', source)
+    tracks = re.findall(r'<h4>(.*?)</h4>', source)
+    judges = re.findall(r'<img src="\.\./assets/img/judges/(\w+)\.jpg" alt="(.*?)"[^>]*><div><small>(.*?)</small>'
+                        r'<strong>(.*?)</strong><em>(.*?)</em><ul>(.*?)</ul>', source)
+    director = re.search(r'<div class="judges"><span>(.*?)</span>', source)
+    assert len(labels) == len(panels) == len(judges) == 5 and len(tracks) == 3, '評選頁的結構改了，首頁解析要跟著改'
+    steps = ''
+    for i, (label, text) in enumerate(zip(labels, panels), 1):
+        extra = '<ul class="tracks">' + ''.join(f'<li>{t}</li>' for t in tracks) + '</ul>' if 'AI' in label else ''
+        steps += f'<li class="{"final" if i == 5 else ""}"><b>{i:02}</b><h3>{label}</h3><p>{text}</p>{extra}</li>'
+    people = ''.join(
+        f'<li><img src="assets/img/judges/{key}.webp" alt="{alt}" width="345" height="502" loading="lazy" decoding="async">'
+        f'<div><small>{title}</small><h3>{name}</h3><em>{quote}</em><ul>{points}</ul></div></li>'
+        for key, alt, title, name, quote, points in judges)
     return (
-        '<div class="mission-method" id="method"><div><h3>不只流量，更看見價值。</h3>'
+        '<section class="v4-listen" id="method"><div class="wrap"><div class="v4-head"><h2>不只流量，更看見價值。</h2>'
         f'<p>第{n}屆採 AI 輔助初篩，最終得獎名單由專業評審團裁決。</p></div>'
-        f'<div><ol class="stage-flow">{steps}</ol><p class="judge-line"><b>五大評審長</b>{"、".join(judges)}</p>'
-        f'<p><a class="text-link" href="{e["year"]}/#method">看完整評選機制</a></p></div></div>')
+        f'<h3 class="listen-sub">評選五階段</h3><ol class="stage-flow">{steps}</ol>'
+        f'<h3 class="listen-sub">五大評審長</h3><ul class="judge-list">{people}</ul>'
+        + (f'<p class="listen-note">{director[1]}</p>' if director else '')
+        + f'<p class="v4-more"><a class="btn primary" href="{e["year"]}/#method">看完整評選機制</a></p></div></section>')
 
 
 def home():
@@ -194,8 +207,7 @@ def home():
         '<div class="mission-body"><p>鬧鐘獎由盛德好整合行銷主辦。我們希望透過專業評選與獎項肯定，讓優秀的 Podcast 內容與創作者被更多人看見。</p>'
         '<dl><div><dt>給聽眾</dt><dd>從得獎節目裡，找到下一個值得收聽的聲音。</dd></div>'
         '<div><dt>給創作者</dt><dd>讓長期耕耘的作品被認真聆聽、被公開肯定。</dd></div>'
-        '<div><dt>給產業與品牌</dt><dd>在典禮與知識沙龍裡，認識彼此、開始合作。</dd></div></dl></div>'
-        + listening(e, r, n) + '</div></section>')
+        '<div><dt>給產業與品牌</dt><dd>在典禮與知識沙龍裡，認識彼此、開始合作。</dd></div></dl></div></div></section>')
 
     editions = b.EDITIONS
     tabs = ''.join(
@@ -261,7 +273,7 @@ def home():
     answers = ''.join(f'<details><summary>{h(q)}</summary><p>{h(a)}</p></details>' for q, a in b.SITE['faq'])
     ask = f'<div class="wrap home-faq" id="faq"><h3>小鬧幫你找答案。</h3><div>{answers}</div></div>'
     closing = b.next_section(r, up, ask) if up else f'<section class="next">{ask}</section>'
-    body = opening + mission + hall + discovery + journey + community + media + partner + '</div></section>' + closing
+    body = opening + mission + hall + discovery + journey + community + listening(e, r, n) + media + partner + '</div></section>' + closing
     body += gravity_data(r)
     b.page('', b.SITE['home_title'], b.SITE['description'], body, guide='home',
            schema=[{'@context': 'https://schema.org', '@type': 'WebSite', 'name': f'{b.SITE["name"]} {b.SITE["name_en"]}',

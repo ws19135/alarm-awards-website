@@ -39,10 +39,10 @@ const ok=(c,n,x='')=>{c?pass++:fail++; console.log(`${c?'PASS':'FAIL'} ${n}${x?'
   const ink=(y0,y1)=>p.evaluate(([y0,y1])=>{const c=document.querySelector('canvas.na-thread'),d=c.getContext('2d').getImageData(0,Math.round(c.height*y0),c.width,Math.round(c.height*(y1-y0))).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n},[y0,y1]);
   await to(p,'.v4-journey',400); ok(await ink(0.3,0.7)>100,'段落轉場看得到金線');
   await to(p,'.v4-journey',-330); ok(await ink(0,1)===0,'段落中間沒有金線');
-  ok(await p.evaluate(()=>!document.querySelector('.na-nao')&&document.querySelectorAll('main>section').length===8),'首頁 8 段，沒有漂浮小鬧');
+  ok(await p.evaluate(()=>!document.querySelector('.na-nao')&&document.querySelectorAll('main>section').length===9),'首頁 9 段，沒有漂浮小鬧');
   ok(await p.evaluate(()=>!document.querySelector('#cover-wall')&&!document.body.textContent.includes('本週輪替')),'首頁只保留星環，沒有重複的封面牆');
   ok(await p.evaluate(()=>{const t=document.querySelector('#ceremony h3').textContent;const i=[...document.querySelectorAll('#ceremony .photo-grid img')].map(x=>x.getAttribute('src'));return t==='回到石垣島典禮現場'&&i.length===5&&i.every(x=>x.includes('img/trip/'))}),'典禮區併入年度段落：標題與五張活動圖保留');
-  ok(await p.evaluate(()=>document.querySelectorAll('.stage-flow>li').length===5&&document.querySelector('.judge-line').textContent.split('、').length===5),'評選重點：五階段與五位評審長');
+  ok(await p.evaluate(()=>document.querySelectorAll('.stage-flow>li').length===5&&document.querySelectorAll('.judge-list>li img').length===5&&document.querySelectorAll('.judge-list>li ul li').length>=15),'評選五階段說明與五位評審長照片介紹');
   const logo=await p.evaluate(()=>({g:[...document.querySelectorAll('#partners .partner-group')].map(x=>[x.querySelector('h3').textContent,x.querySelectorAll('li').length]),cells:[...new Set([...document.querySelectorAll('#partners .logo-wall li')].map(l=>`${l.offsetWidth}x${l.offsetHeight}`))],cut:[...document.querySelectorAll('#partners img')].every(i=>i.getAttribute('src').endsWith('-t.png'))}));
   ok(JSON.stringify(logo.g)==='[["協辦單位",1],["贊助夥伴",6]]'&&logo.cells.length===1&&logo.cut,'協辦與贊助分開、格子等大、標誌已去背',JSON.stringify(logo));
 
